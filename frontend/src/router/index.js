@@ -69,6 +69,7 @@ const routes = [
     children: [
       { path: '', redirect: '/super/institutions' },
       { path: 'institutions', name: 'sa-institutions', component: () => import('../views/superadmin/Institutions.vue'), meta: { title: '机构管理' } },
+      { path: 'vaccines', name: 'sa-vaccines', component: () => import('../views/superadmin/Vaccines.vue'), meta: { title: '疫苗维护' } },
       { path: 'manufacturers', name: 'sa-manufacturers', component: () => import('../views/superadmin/Manufacturers.vue'), meta: { title: '生产商管理' } },
     ],
   },

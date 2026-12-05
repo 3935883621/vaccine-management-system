@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#16857f" stroke-width="1.6"/></marker>
+  </defs>
+  <rect width="1600" height="900" fill="#f4f7fa"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <rect x="76" y="65" width="8" height="51" rx="4" fill="#16857f"/>
+    <text x="105" y="107" font-size="44" font-weight="700" fill="#153047">背景与意义</text>
+    <text x="80" y="172" font-size="26" fill="#34495e">疫苗从生产批次到居民接种，需要关联来源、库存与预约记录，支持批次追溯与资源协同。</text>
+    <g fill="#e2f1ef" stroke="#c2e1dc" stroke-width="1.5">
+      <rect x="80" y="215" width="300" height="100" rx="14"/>
+      <rect x="460" y="215" width="300" height="100" rx="14"/>
+      <rect x="840" y="215" width="300" height="100" rx="14"/>
+      <rect x="1220" y="215" width="300" height="100" rx="14"/>
+    </g>
+    <g fill="#12645f" font-size="29" font-weight="700" text-anchor="middle">
+      <text x="230" y="278">生产商供货</text><text x="610" y="278">机构分批入库</text><text x="990" y="278">居民预约</text><text x="1370" y="278">机构确认接种</text>
+    </g>
+    <g stroke="#16857f" stroke-width="3" marker-end="url(#arrow)"><path d="M395 265H440"/><path d="M775 265H820"/><path d="M1155 265H1200"/></g>
+    <g fill="#fff" stroke="#dce5ec" stroke-width="1.5"><rect x="80" y="355" width="460" height="350" rx="18"/><rect x="570" y="355" width="460" height="350" rx="18"/><rect x="1060" y="355" width="460" height="350" rx="18"/></g>
+    <g fill="#153047" font-size="30" font-weight="700"><text x="110" y="406">批次来源与去向</text><text x="600" y="406">预约与资源占用</text><text x="1090" y="406">效期与库存预警</text></g>
+    <g fill="#607286" font-size="23"><text x="110" y="455">问题：跨环节记录核对不便</text><text x="600" y="455">问题：库存与名额需要同步维护</text><text x="1090" y="455">问题：不同批次需按效期管理</text></g>
+    <g fill="#34495e" font-size="25">
+      <text x="110" y="516">关联批次、供货、库存与预约</text><text x="110" y="555">记录接种时间与剂次</text>
+      <text x="600" y="516">事务与行级锁管理资源占用</text><text x="600" y="555">取消时释放库存和班次名额</text>
+      <text x="1090" y="516">近效期优先选择库存</text><text x="1090" y="555">提供临期、过期和低库存预警</text>
+    </g>
+    <g fill="#12645f" font-size="26" font-weight="700"><text x="110" y="642">价值：批次来源有据可查</text><text x="600" y="642">价值：预约与库存联动管理</text><text x="1090" y="642">价值：辅助使用、处置与补货</text></g>
+    <rect x="80" y="743" width="1440" height="87" rx="14" fill="#153047"/>
+    <text x="110" y="797" font-size="26" fill="#fff">数据库课程价值：以业务流程实践关联建模、完整性约束与事务控制。</text>
+    <text x="80" y="867" font-size="18" fill="#607286">课程设计原型 · 追溯范围为生产批次与业务记录 · 并发及时间边界仍待完善与验收</text>
+  </g>
+</svg>

@@ -59,59 +59,101 @@ function Get-PortPids([int]$port) {
     return @($conns | Select-Object -ExpandProperty OwningProcess -Unique)
 }
 
-function Stop-Service([int]$port, [string]$expectProcess, [string]$name) {
-    $stoppedAny = $false
-    # 1) 优先按启动时记录的 PID 停止（端口变更后仍能定位到旧进程）
-    $pidFile = Join-Path $logsDir "$name.pid"
-    if (Test-Path $pidFile) {
-        foreach ($savedPid in @(Get-Content $pidFile -ErrorAction SilentlyContinue)) {
-            $proc = Get-Process -Id $savedPid -ErrorAction SilentlyContinue
-            if ($proc -and $proc.ProcessName -eq $expectProcess) {
-                Stop-Process -Id $savedPid -Force
-                Write-Host "[$name] 已停止（PID $savedPid，来自启动记录）"
-                $stoppedAny = $true
+function Get-ManagedProcesses([string]$name) {
+    # PID 文件可能过期或端口已修改；按本项目路径确认进程归属，再收集其子进程。
+    $processes = @(Get-CimInstance Win32_Process -ErrorAction Stop)
+    $projectPath = (Join-Path $root $name).Replace('/', '\')
+    $logPath = (Join-Path $logsDir "$name.log").Replace('/', '\')
+    $owned = @{}
+    foreach ($proc in $processes) {
+        $line = ([string]$proc.CommandLine).Replace('/', '\')
+        $hasProjectPath = $line.IndexOf($projectPath, [StringComparison]::OrdinalIgnoreCase) -ge 0
+        $hasLogPath = $line.IndexOf($logPath, [StringComparison]::OrdinalIgnoreCase) -ge 0
+        $isLauncher = $proc.Name -eq 'cmd.exe' -and $hasLogPath -and
+            (($name -eq 'backend' -and $line -match 'spring-boot:run') -or
+             ($name -eq 'frontend' -and $line -match 'npm run dev'))
+        $isService = ($name -eq 'backend' -and $proc.Name -eq 'java.exe' -and $hasProjectPath -and
+            ($line -match 'spring-boot:run|com\.vaccine\.VaccineApplication')) -or
+            ($name -eq 'frontend' -and $proc.Name -eq 'node.exe' -and $hasProjectPath -and $line -match 'vite')
+        if ($isLauncher -or $isService) { $owned[[int]$proc.ProcessId] = $proc }
+    }
+    do {
+        $added = $false
+        foreach ($proc in $processes) {
+            if (-not $owned.ContainsKey([int]$proc.ProcessId) -and $owned.ContainsKey([int]$proc.ParentProcessId)) {
+                $owned[[int]$proc.ProcessId] = $proc
+                $added = $true
             }
         }
+    } while ($added)
+    return @($owned.Values)
+}
+
+function Stop-Service([int]$port, [string]$expectProcess, [string]$name) {
+    $stoppedAny = $false
+    # 不凭过期 PID 或 java/node 进程名停止程序，只停止路径核实属于本项目的进程树。
+    $managed = @(Get-ManagedProcesses $name)
+    foreach ($proc in $managed) {
+        if (Get-Process -Id $proc.ProcessId -ErrorAction SilentlyContinue) {
+            Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
+            Write-Host "[$name] 已停止本项目进程（PID $($proc.ProcessId)）"
+            $stoppedAny = $true
+        }
+    }
+    $pidFile = Join-Path $logsDir "$name.pid"
+    if (Test-Path $pidFile) {
         Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
     }
-    # 2) 再按当前配置端口清理监听进程（兜底）
     foreach ($procId in @(Get-PortPids $port)) {
-        $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
-        if (-not $proc) { continue }
-        if ($expectProcess -and $proc.ProcessName -ne $expectProcess) {
-            Write-Host "[$name] 端口 $port 被其他程序占用（$($proc.ProcessName) PID=$procId），跳过停止，请手动处理" -ForegroundColor Yellow
-            continue
-        }
-        Stop-Process -Id $procId -Force
-        Write-Host "[$name] 已停止（PID $procId）"
-        $stoppedAny = $true
+        Write-Host "[$name] 端口 $port 仍被 PID $procId 占用；未确认属于本项目，不自动停止" -ForegroundColor Yellow
     }
     if (-not $stoppedAny) {
         Write-Host "[$name] 未运行（端口 $port 无监听）" -ForegroundColor DarkGray
     }
 }
 
-function Wait-Port([int]$port, [string]$name, [int]$timeoutSec = 90) {
+function Wait-Port([int]$port, [string]$name, [System.Diagnostics.Process]$launcher, [int]$timeoutSec = 90) {
     for ($i = 0; $i -lt $timeoutSec; $i++) {
         Start-Sleep -Seconds 1
+        if ($launcher.HasExited) {
+            Get-Content (Join-Path $logsDir "$name.log") -Tail 25 -ErrorAction SilentlyContinue | Out-Host
+            throw "[$name] 启动进程已退出（退出码 $($launcher.ExitCode)），请检查上方日志"
+        }
         if (Get-Listener $port) {
+            if ($name -eq 'backend') {
+                try {
+                    $health = Invoke-RestMethod "http://localhost:$port/api/ping" -TimeoutSec 2
+                    if ($health.status -ne 'ok' -or $health.service -ne 'vaccine-backend') { continue }
+                } catch { continue }
+            }
             $pids = Get-PortPids $port
             Write-Host "[$name] 启动成功：http://localhost:$port (PID $($pids -join ','))" -ForegroundColor Green
             return $true
         }
     }
-    Write-Host "[$name] 启动超时（$timeoutSec 秒内端口 $port 未监听），请查看日志 $logsDir\$name.log" -ForegroundColor Red
-    return $false
+    throw "[$name] 启动超时（$timeoutSec 秒内服务未就绪），请查看日志 $logsDir\$name.log"
 }
 
 function Start-Backend {
+    $managed = @(Get-ManagedProcesses 'backend')
     if (Get-Listener $backendPort) {
+        $ownedPids = @($managed | ForEach-Object { [int]$_.ProcessId })
+        if (@(Get-PortPids $backendPort | Where-Object { $_ -notin $ownedPids }).Count -gt 0) {
+            throw "[backend] 配置端口 $backendPort 被其他进程占用，未启动后端"
+        }
         Write-Host "[backend] 已在运行（端口 $backendPort 有监听），如需重启请先执行 restart" -ForegroundColor DarkGray
         Save-PidFile 'backend' $backendPort
         return
     }
+    if ($managed.Count -gt 0) {
+        throw '[backend] 检测到本项目旧启动进程，可能仍使用旧端口或占用日志；请执行 server.cmd restart backend'
+    }
+    $java = Join-Path $cfg.backend.javaHome 'bin/java.exe'
+    if (-not (Test-Path -LiteralPath $java)) { throw "[backend] 未找到配置的 JDK：$java" }
+    $maven = (Get-Command mvn.cmd -ErrorAction Stop).Source
     # 端口与数据库连接参数经环境变量注入 Spring Boot（application.yml 占位符）
     $env:JAVA_HOME = $cfg.backend.javaHome
+    $env:Path = "$(Join-Path $cfg.backend.javaHome 'bin');$env:Path"
     $env:SERVER_PORT = [string]$backendPort
     $env:MYSQL_HOST = $cfg.database.host
     $env:MYSQL_PORT = [string]$mysqlPort
@@ -121,12 +163,13 @@ function Start-Backend {
     Write-Host "[backend] 正在启动（端口 $backendPort，日志：$log）..."
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'cmd.exe'
-    $psi.Arguments = '/c mvn spring-boot:run > "' + $log + '" 2>&1'
+    $psi.Arguments = '/d /s /c ""' + $maven + '" spring-boot:run > "' + $log + '" 2>&1"'
     $psi.WorkingDirectory = Join-Path $root 'backend'
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
-    [System.Diagnostics.Process]::Start($psi) | Out-Null
-    Wait-Port $backendPort 'backend' | Out-Null
+    $launcher = [System.Diagnostics.Process]::Start($psi)
+    Set-Content -LiteralPath (Join-Path $logsDir 'backend.pid') -Value $launcher.Id
+    Wait-Port $backendPort 'backend' $launcher | Out-Null
     Save-PidFile 'backend' $backendPort
 }
 
@@ -153,8 +196,8 @@ function Start-Frontend {
     $psi.WorkingDirectory = Join-Path $root 'frontend'
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
-    [System.Diagnostics.Process]::Start($psi) | Out-Null
-    Wait-Port $frontendPort 'frontend' | Out-Null
+    $launcher = [System.Diagnostics.Process]::Start($psi)
+    Wait-Port $frontendPort 'frontend' $launcher | Out-Null
     Save-PidFile 'frontend' $frontendPort
 }
 

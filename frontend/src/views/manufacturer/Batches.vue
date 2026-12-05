@@ -6,6 +6,7 @@
         <el-button type="primary" @click="openCreate">新增批次</el-button>
       </div>
     </template>
+    <el-alert title="已创建供货记录的批次不能修改生产信息，需调整时请新建批次。" type="info" :closable="false" />
     <el-table :data="batches" v-loading="loading">
       <el-table-column prop="batchNo" label="批次号" width="180" />
       <el-table-column prop="vaccineName" label="疫苗" width="150" />

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#f4f7fa"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <rect x="76" y="65" width="8" height="51" rx="4" fill="#16857f"/>
+    <text x="105" y="107" font-size="44" font-weight="700" fill="#153047">用户需求</text>
+    <text x="80" y="169" font-size="26" fill="#34495e">四类角色协作，满足预约接种、机构运营、批次供货与基础信息管理需求。</text>
+    <g fill="#fff" stroke="#dce5ec" stroke-width="1.5">
+      <rect x="80" y="210" width="700" height="238" rx="18"/>
+      <rect x="820" y="210" width="700" height="238" rx="18"/>
+      <rect x="80" y="478" width="700" height="238" rx="18"/>
+      <rect x="820" y="478" width="700" height="238" rx="18"/>
+    </g>
+    <g fill="#12645f" font-size="32" font-weight="700">
+      <text x="110" y="259">居民</text><text x="850" y="259">机构管理员</text>
+      <text x="110" y="527">生产商</text><text x="850" y="527">超级管理员</text>
+    </g>
+    <g fill="#607286" font-size="24">
+      <text x="110" y="301">需求：找到接种安排，掌握本人预约和接种情况</text>
+      <text x="850" y="301">需求：管理本机构人员、库存和接种业务</text>
+      <text x="110" y="569">需求：管理本厂疫苗、生产批次与供货情况</text>
+      <text x="850" y="569">需求：建立业务账号，维护机构与生产商信息</text>
+    </g>
+    <g fill="#34495e" font-size="25">
+      <text x="110" y="348">查看疫苗、机构库存与护士班次</text>
+      <text x="110" y="385">提交或按规则取消预约</text>
+      <text x="110" y="422">查看预约状态、取消原因与接种记录</text>
+      <text x="850" y="348">维护护士、班次与停诊安排，确认接种</text>
+      <text x="850" y="385">凭供货记录分批入库，查看库存与预警</text>
+      <text x="850" y="422">查询批次来源，销毁过期库存</text>
+      <text x="110" y="616">维护疫苗信息及本厂关联</text>
+      <text x="110" y="653">记录批次、生产数量与有效期</text>
+      <text x="110" y="690">向目标机构供货，查看入库进度</text>
+      <text x="850" y="616">创建机构及对应的机构管理员账号</text>
+      <text x="850" y="653">创建生产商及其登录账号</text>
+      <text x="850" y="690">查询和修改机构、生产商基础信息</text>
+    </g>
+    <rect x="80" y="751" width="1440" height="79" rx="14" fill="#153047"/>
+    <text x="110" y="800" font-size="25" fill="#fff">共同要求：按角色与归属控制访问 · 预约联动库存与名额 · 状态及批次记录可查询</text>
+    <text x="80" y="868" font-size="18" fill="#607286">护士为业务对象，无独立登录端；超管疫苗维护尚缺页面；并发与时间边界仍待完善。</text>
+  </g>
+</svg>

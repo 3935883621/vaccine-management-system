@@ -18,10 +18,10 @@ public class StockAlertVO {
     /** 预警生成日期 */
     private LocalDate scanDate;
 
-    /** 临期批次（status=2，或 status=1 且距过期 ≤ 阈值天）——前端标黄 */
+    /** 临期批次（status 为 1/2、当前未过期且距过期 ≤ 阈值天）——前端标黄 */
     private List<StockItem> nearExpiryStocks;
 
-    /** 过期批次（status=3，或已过有效期）——前端红色封锁 */
+    /** 过期批次（status=3，或已过有效期；不含已销毁）——前端红色封锁 */
     private List<StockItem> expiredStocks;
 
     /** 低库存疫苗（某疫苗全部可出库批次 quantity 合计 ≤ 阈值）——提示补货 */

@@ -51,6 +51,8 @@ public class UserService {
     private final AppointmentMapper appointmentMapper;
     private final NurseMapper nurseMapper;
     private final ManufacturerMapper manufacturerMapper;
+    private final com.vaccine.mapper.UserMapper userMapper;
+    private final AppointmentLifecycleService appointmentLifecycleService;
 
     /** 取消预约截止小时数（配置：vaccine.cancel-deadline-hours，班次开始前） */
     @Value("${vaccine.cancel-deadline-hours}")
@@ -153,7 +155,16 @@ public class UserService {
                 .apply("current_count < max_appointments")
                 .orderByAsc(Shift::getShiftDate)
                 .orderByAsc(Shift::getStartTime));
-        return toShiftVOs(shifts);
+        LocalDateTime now = LocalDateTime.now();
+        List<VaccineStock> available = vaccineStockMapper.selectList(new LambdaQueryWrapper<VaccineStock>()
+                .eq(VaccineStock::getInstitutionId, institutionId)
+                .eq(VaccineStock::getVaccineId, vaccineId)
+                .in(VaccineStock::getStatus, 1, 2).gt(VaccineStock::getQuantity, 0)
+                .ge(VaccineStock::getExpiryDate, now.toLocalDate()));
+        return toShiftVOs(shifts.stream()
+                .filter(s -> LocalDateTime.of(s.getShiftDate(), s.getStartTime()).isAfter(now))
+                .filter(s -> available.stream().anyMatch(stock -> !stock.getExpiryDate().isBefore(s.getShiftDate())))
+                .collect(Collectors.toList()));
     }
 
     /** 我的预约列表（含疫苗/机构/班次/护士/批次关联信息，倒序） */
@@ -230,6 +241,10 @@ public class UserService {
     @Transactional
     public AppointmentVO createAppointment(AppointmentRequest req) {
         Long userId = UserContext.userId();
+        // 同一居民跨班次提交先串行化，首次快照读取在锁后发生。
+        if (userMapper.selectByIdForUpdate(userId) == null) {
+            throw BusinessException.unauthorized("登录已失效");
+        }
 
         // 1. 班次校验 + 行锁（加锁顺序 shift → stock，与取消预约一致，避免死锁）
         Shift shift = shiftMapper.selectByIdForUpdate(req.getShiftId());
@@ -239,14 +254,17 @@ public class UserService {
         if (shift.getStatus() == null || shift.getStatus() != 1) {
             throw BusinessException.badRequest("班次不可预约");
         }
+        if (!LocalDateTime.of(shift.getShiftDate(), shift.getStartTime()).isAfter(LocalDateTime.now())) {
+            throw BusinessException.badRequest("班次已开始，无法预约");
+        }
         if (shift.getCurrentCount() >= shift.getMaxAppointments()) {
             throw BusinessException.badRequest("班次名额已满");
         }
 
         // 2. FEFO 选批次并锁行（可出库：status ∈ {1,2}、quantity>0、未过期，有效期最早）
-        VaccineStock stock = vaccineStockMapper.selectFefoForUpdate(shift.getInstitutionId(), req.getVaccineId());
+        VaccineStock stock = vaccineStockMapper.selectFefoForUpdate(shift.getInstitutionId(), req.getVaccineId(), shift.getShiftDate());
         if (stock == null) {
-            throw BusinessException.badRequest("该机构暂无此疫苗的可用库存");
+            throw BusinessException.badRequest("该机构暂无有效期覆盖接种日期的可用库存");
         }
 
         // 3. 疫苗与剂次校验
@@ -327,27 +345,17 @@ public class UserService {
         if (shift == null) {
             throw BusinessException.badRequest("关联班次不存在");
         }
+        appt = appointmentMapper.selectByIdForUpdate(appointmentId);
+        if (appt == null || !Integer.valueOf(1).equals(appt.getStatus())) {
+            throw BusinessException.badRequest("仅待接种预约可取消");
+        }
         // 时间截止校验：当前时间必须不晚于班次开始前 cancelDeadlineHours 小时
         LocalDateTime shiftStart = LocalDateTime.of(shift.getShiftDate(), shift.getStartTime());
         LocalDateTime deadline = shiftStart.minusHours(cancelDeadlineHours);
         if (LocalDateTime.now().isAfter(deadline)) {
             throw BusinessException.badRequest("距班次开始不足 " + cancelDeadlineHours + " 小时，无法取消");
         }
-        // 释放库存锁定：quantity+1、locked-1
-        vaccineStockMapper.update(null, new LambdaUpdateWrapper<VaccineStock>()
-                .eq(VaccineStock::getStockId, appt.getStockId())
-                .gt(VaccineStock::getLockedQuantity, 0)
-                .setSql("quantity = quantity + 1")
-                .setSql("locked_quantity = locked_quantity - 1"));
-        // 释放班次名额：current_count-1
-        shiftMapper.update(null, new LambdaUpdateWrapper<Shift>()
-                .eq(Shift::getShiftId, appt.getShiftId())
-                .gt(Shift::getCurrentCount, 0)
-                .setSql("current_count = current_count - 1"));
-        // 预约置已取消
-        appt.setStatus(3);
-        appt.setCancelReason("用户取消");
-        appointmentMapper.updateById(appt);
+        appointmentLifecycleService.cancelLocked(appt, "用户取消");
     }
 
     // ---------------- 私有工具 ----------------
@@ -393,8 +401,8 @@ public class UserService {
                 continue;
             }
             // 半开区间 [start, end) 重叠判断
-            boolean overlap = !s.getEndTime().isBefore(target.getStartTime())
-                    && !target.getEndTime().isBefore(s.getStartTime());
+            boolean overlap = s.getEndTime().isAfter(target.getStartTime())
+                    && target.getEndTime().isAfter(s.getStartTime());
             if (overlap) {
                 throw BusinessException.badRequest("您在该时段已有其他待接种预约，请勿重复预约");
             }

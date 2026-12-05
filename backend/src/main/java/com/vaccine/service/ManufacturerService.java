@@ -177,15 +177,18 @@ public class ManufacturerService {
         return toBatchVO(batch, vaccine.getName());
     }
 
-    /** 修改生产批次（仅本厂批次） */
+    /** 修改生产批次（仅本厂、尚未创建供货记录的批次，保护库存中的批次快照）。 */
     @Transactional
     public BatchVO updateBatch(Long batchId, BatchRequest req) {
-        Batch batch = batchMapper.selectById(batchId);
+        Batch batch = batchMapper.selectByIdForUpdate(batchId);
         if (batch == null) {
             throw BusinessException.badRequest("批次不存在");
         }
         if (!batch.getManufacturerId().equals(UserContext.userId())) {
             throw BusinessException.forbidden("无权操作其他生产商的批次");
+        }
+        if (!supplyMapper.selectByBatchIdForUpdate(batchId).isEmpty()) {
+            throw BusinessException.badRequest("该批次已创建供货记录，不能修改生产信息，请新建批次");
         }
         Vaccine vaccine = vaccineMapper.selectById(req.getVaccineId());
         if (vaccine == null) {
@@ -205,16 +208,21 @@ public class ManufacturerService {
 
     // ---------------- 供货 --------------
 
-    /** 创建供货记录（批次必须为本厂批次，否则 403） */
+    /** 创建供货记录：锁本厂批次，累计配送量不得超过生产数量（含尚未入库的供货）。 */
     @Transactional
     public SupplyVO createSupply(SupplyRequest req) {
         Long selfId = UserContext.userId();
-        Batch batch = batchMapper.selectById(req.getBatchId());
+        Batch batch = batchMapper.selectByIdForUpdate(req.getBatchId());
         if (batch == null) {
             throw BusinessException.badRequest("批次不存在");
         }
         if (!batch.getManufacturerId().equals(selfId)) {
             throw BusinessException.forbidden("无权使用其他生产商的批次供货");
+        }
+        long suppliedQuantity = supplyMapper.selectByBatchIdForUpdate(batch.getBatchId()).stream()
+                .mapToLong(Supply::getQuantity).sum();
+        if (suppliedQuantity + req.getQuantity() > batch.getProductionQuantity()) {
+            throw BusinessException.badRequest("配送数量超出该批次剩余可供货量");
         }
         Institution institution = institutionMapper.selectById(req.getInstitutionId());
         if (institution == null) {

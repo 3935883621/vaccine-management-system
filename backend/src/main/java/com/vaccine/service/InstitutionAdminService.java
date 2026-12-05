@@ -69,6 +69,7 @@ public class InstitutionAdminService {
     private final SupplyMapper supplyMapper;
     private final BatchMapper batchMapper;
     private final UserMapper userMapper;
+    private final AppointmentLifecycleService appointmentLifecycleService;
 
     /** 临期预警天数（配置：vaccine.near-expiry-days） */
     @Value("${vaccine.near-expiry-days}")
@@ -165,7 +166,7 @@ public class InstitutionAdminService {
      */
     @Transactional
     public ShiftVO updateShift(Long shiftId, ShiftRequest req) {
-        Shift shift = shiftMapper.selectById(shiftId);
+        Shift shift = shiftMapper.selectByIdForUpdate(shiftId);
         if (shift == null) {
             throw BusinessException.badRequest("班次不存在");
         }
@@ -173,6 +174,19 @@ public class InstitutionAdminService {
         Nurse nurse = requireOwnNurse(req.getNurseId());
         if (req.getEndTime().isBefore(req.getStartTime()) || req.getEndTime().equals(req.getStartTime())) {
             throw BusinessException.badRequest("结束时间必须晚于开始时间");
+        }
+        if (req.getStatus() != null && req.getStatus() != 1 && req.getStatus() != 3) {
+            throw BusinessException.badRequest("班次状态无效");
+        }
+        if (req.getMaxAppointments() < shift.getCurrentCount()) {
+            throw BusinessException.badRequest("最大名额不能小于当前待接种人数");
+        }
+        Long history = appointmentMapper.selectCount(new LambdaQueryWrapper<Appointment>()
+                .eq(Appointment::getShiftId, shiftId));
+        if (history != null && history > 0 &&
+                (!shift.getNurseId().equals(req.getNurseId()) || !shift.getShiftDate().equals(req.getShiftDate())
+                || !shift.getStartTime().equals(req.getStartTime()) || !shift.getEndTime().equals(req.getEndTime()))) {
+            throw BusinessException.badRequest("已有预约记录，不能变更护士、日期或时段；请停诊后新建班次");
         }
         applyRequest(shift, req);
         shift.setInstitutionId(nurse.getInstitutionId());
@@ -189,30 +203,16 @@ public class InstitutionAdminService {
      */
     private void cancelPendingAppointments(Long shiftId) {
         shiftMapper.selectByIdForUpdate(shiftId);
-        List<Appointment> pendings = appointmentMapper.selectList(new LambdaQueryWrapper<Appointment>()
-                .eq(Appointment::getShiftId, shiftId)
-                .eq(Appointment::getStatus, 1));
+        List<Appointment> pendings = appointmentMapper.selectPendingByShiftForUpdate(shiftId);
         for (Appointment appt : pendings) {
-            vaccineStockMapper.update(null, new LambdaUpdateWrapper<VaccineStock>()
-                    .eq(VaccineStock::getStockId, appt.getStockId())
-                    .gt(VaccineStock::getLockedQuantity, 0)
-                    .setSql("quantity = quantity + 1")
-                    .setSql("locked_quantity = locked_quantity - 1"));
-            appt.setStatus(3);
-            appt.setCancelReason("班次停诊");
-            appointmentMapper.updateById(appt);
-        }
-        if (!pendings.isEmpty()) {
-            shiftMapper.update(null, new LambdaUpdateWrapper<Shift>()
-                    .eq(Shift::getShiftId, shiftId)
-                    .gt(Shift::getCurrentCount, 0)
-                    .setSql("current_count = current_count - " + pendings.size()));
+            appointmentLifecycleService.cancelLocked(appt, "班次停诊");
         }
     }
 
     /** 删除班次（仅本机构班次；已有预约记录时拒绝） */
+    @Transactional
     public void deleteShift(Long shiftId) {
-        Shift shift = shiftMapper.selectById(shiftId);
+        Shift shift = shiftMapper.selectByIdForUpdate(shiftId);
         if (shift == null) {
             throw BusinessException.badRequest("班次不存在");
         }
@@ -268,15 +268,18 @@ public class InstitutionAdminService {
                 s.setExpiredBlocked(false);
                 return s;
             });
-            summary.setTotalQuantity(summary.getTotalQuantity() + stock.getQuantity());
+            // 与预警看板、居民查询统一：只有未过期的正常/临期库存才计入可用量。
+            if (isAvailableStock(stock, today)) {
+                summary.setTotalQuantity(summary.getTotalQuantity() + stock.getQuantity());
+            }
             summary.setTotalLocked(summary.getTotalLocked() + stock.getLockedQuantity());
+            if (Integer.valueOf(4).equals(stock.getStatus())) {
+                continue;
+            }
 
-            // 临期：状态为临期预警，或（未过期且距过期 <= 阈值天 的正常批次）
-            boolean nearExpiry = stock.getStatus() != null && stock.getStatus() == 2
-                    || (stock.getExpiryDate() != null
-                    && !stock.getExpiryDate().isBefore(today)
-                    && !stock.getExpiryDate().isAfter(nearDeadline)
-                    && (stock.getStatus() == null || stock.getStatus() == 1));
+            // 临期：正常/临期状态、当前未过期且距过期 <= 阈值天。
+            boolean nearExpiry = isAvailableStock(stock, today)
+                    && !stock.getExpiryDate().isAfter(nearDeadline);
             if (nearExpiry) {
                 summary.setNearExpiry(true);
                 nearExpiryStocks.add(detail);
@@ -330,6 +333,16 @@ public class InstitutionAdminService {
             throw BusinessException.badRequest("供货记录不存在");
         }
         checkOwnInstitution(supply.getInstitutionId());
+        // 与批次修改、供货创建统一 batch → supply 顺序；锁后重读供货量，
+        // 避免快照过时，同时避免入库持有 supply 锁后再等待 batch 外键锁。
+        Batch batch = batchMapper.selectByIdForUpdate(supply.getBatchId());
+        if (batch == null) {
+            throw BusinessException.badRequest("生产批次不存在");
+        }
+        supply = supplyMapper.selectByIdForUpdate(supplyId);
+        if (supply == null) {
+            throw BusinessException.badRequest("供货记录不存在");
+        }
         if (supply.getStatus() != null && supply.getStatus() != 1) {
             throw BusinessException.badRequest("该供货记录已完成入库，不可重复入库");
         }
@@ -345,7 +358,6 @@ public class InstitutionAdminService {
             throw BusinessException.badRequest("入库数量超出剩余供货量");
         }
         // 新增库存记录（批次号、生产商、生产/有效期从 batch 带入）
-        Batch batch = batchMapper.selectById(supply.getBatchId());
         VaccineStock stock = new VaccineStock();
         stock.setInstitutionId(supply.getInstitutionId());
         stock.setSupplyId(supplyId);
@@ -425,18 +437,36 @@ public class InstitutionAdminService {
     }
 
     /**
-     * 确认接种（事务）：锁预约行保证幂等（并发确认时后者读到 status=2 后拒绝）→
+     * 确认接种（事务）：锁班次，再锁预约读取最新状态，校验时段和库存效期 →
      * 库存 locked_quantity − 1（quantity 不变）→ vaccination_time=当前时间 → status=2。
      */
     @Transactional
     public AppointmentVO confirmVaccination(Long appointmentId) {
-        Appointment appt = appointmentMapper.selectByIdForUpdate(appointmentId);
+        Appointment appt = appointmentMapper.selectById(appointmentId);
         if (appt == null) {
             throw BusinessException.badRequest("预约不存在");
         }
         checkOwnInstitution(appt.getInstitutionId());
         if (appt.getStatus() == null || appt.getStatus() != 1) {
             throw BusinessException.badRequest("该预约已完成或已取消，不可重复确认");
+        }
+        Shift shift = shiftMapper.selectByIdForUpdate(appt.getShiftId());
+        appt = appointmentMapper.selectByIdForUpdate(appointmentId);
+        if (appt == null || !Integer.valueOf(1).equals(appt.getStatus())) {
+            throw BusinessException.badRequest("该预约已完成或已取消，不可重复确认");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (shift == null || !Integer.valueOf(1).equals(shift.getStatus())) {
+            throw BusinessException.badRequest("班次不可接种");
+        }
+        if (now.isBefore(LocalDateTime.of(shift.getShiftDate(), shift.getStartTime()))
+                || !now.isBefore(LocalDateTime.of(shift.getShiftDate(), shift.getEndTime()))) {
+            throw BusinessException.badRequest("请在预约班次时段内确认接种");
+        }
+        VaccineStock stock = vaccineStockMapper.selectByIdForUpdate(appt.getStockId());
+        if (stock == null || !(Integer.valueOf(1).equals(stock.getStatus()) || Integer.valueOf(2).equals(stock.getStatus()))
+                || stock.getExpiryDate().isBefore(now.toLocalDate())) {
+            throw BusinessException.badRequest("锁定疫苗已过期或不可用，无法确认接种");
         }
         // 扣减锁定库存（quantity 不变，locked_quantity − 1）
         int rows = vaccineStockMapper.update(null, new LambdaUpdateWrapper<VaccineStock>()
@@ -447,10 +477,14 @@ public class InstitutionAdminService {
             throw BusinessException.badRequest("库存锁定记录异常，无法确认接种");
         }
         // 释放班次名额：current_count − 1（与预约 +1、取消 −1 对齐，避免已接种预约永久占座）
-        shiftMapper.update(null, new LambdaUpdateWrapper<Shift>()
+        int shiftRows = shiftMapper.update(null, new LambdaUpdateWrapper<Shift>()
                 .eq(Shift::getShiftId, appt.getShiftId())
+                .gt(Shift::getCurrentCount, 0)
                 .setSql("current_count = current_count - 1"));
-        appt.setVaccinationTime(LocalDateTime.now());
+        if (shiftRows != 1) {
+            throw BusinessException.badRequest("班次计数异常，操作已回滚");
+        }
+        appt.setVaccinationTime(now);
         appt.setStatus(2);
         appointmentMapper.updateById(appt);
         return toAppointmentVOs(List.of(appt)).get(0);
@@ -468,10 +502,9 @@ public class InstitutionAdminService {
         LocalDate today = LocalDate.now();
         LocalDate nearDeadline = today.plusDays(nearExpiryDays);
 
-        // 本机构全部未销毁批次（按有效期升序）
+        // 保留已销毁批次对应的疫苗品种，以便全部销毁时仍能提示零库存。
         List<VaccineStock> stocks = vaccineStockMapper.selectList(new LambdaQueryWrapper<VaccineStock>()
                 .eq(VaccineStock::getInstitutionId, institutionId)
-                .ne(VaccineStock::getStatus, 4)
                 .orderByAsc(VaccineStock::getExpiryDate)
                 .orderByAsc(VaccineStock::getStockId));
         Map<Long, String> vaccineNames = vaccineMapper.selectList(null).stream()
@@ -485,18 +518,21 @@ public class InstitutionAdminService {
         Map<Long, Integer> availableByVaccine = new LinkedHashMap<>();
         for (VaccineStock stock : stocks) {
             availableByVaccine.putIfAbsent(stock.getVaccineId(), 0);
+            if (Integer.valueOf(4).equals(stock.getStatus())) {
+                continue;
+            }
             boolean expired = (stock.getStatus() != null && stock.getStatus() == 3)
                     || (stock.getExpiryDate() != null && stock.getExpiryDate().isBefore(today));
             if (expired) {
                 expiredStocks.add(toStockItem(stock, vaccineNames, mfrNames, today));
                 continue;
             }
-            boolean nearExpiry = (stock.getStatus() != null && stock.getStatus() == 2)
-                    || (stock.getExpiryDate() != null && !stock.getExpiryDate().isAfter(nearDeadline));
+            boolean nearExpiry = isAvailableStock(stock, today)
+                    && !stock.getExpiryDate().isAfter(nearDeadline);
             if (nearExpiry) {
                 nearExpiryStocks.add(toStockItem(stock, vaccineNames, mfrNames, today));
             }
-            if (stock.getStatus() != null && (stock.getStatus() == 1 || stock.getStatus() == 2)) {
+            if (isAvailableStock(stock, today)) {
                 availableByVaccine.merge(stock.getVaccineId(), stock.getQuantity(), Integer::sum);
             }
         }
@@ -528,7 +564,7 @@ public class InstitutionAdminService {
      */
     @Transactional
     public StockAlertVO.StockItem destroyStock(Long stockId) {
-        VaccineStock stock = vaccineStockMapper.selectById(stockId);
+        VaccineStock stock = vaccineStockMapper.selectByIdForUpdate(stockId);
         if (stock == null) {
             throw BusinessException.badRequest("库存记录不存在");
         }
@@ -550,6 +586,12 @@ public class InstitutionAdminService {
     }
 
     // ---------------- 私有工具 ----------------
+
+    /** 可用数量与预警均采用此口径；数量可为零，以便仍展示零库存品种。 */
+    private boolean isAvailableStock(VaccineStock stock, LocalDate today) {
+        return (Integer.valueOf(1).equals(stock.getStatus()) || Integer.valueOf(2).equals(stock.getStatus()))
+                && stock.getExpiryDate() != null && !stock.getExpiryDate().isBefore(today);
+    }
 
     /** 校验数据归属：仅允许本机构，否则 403 */
     private void checkOwnInstitution(Long institutionId) {

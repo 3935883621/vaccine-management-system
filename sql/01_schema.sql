@@ -10,7 +10,7 @@
 --    保证"批次/库存的生产商确为生产该疫苗的生产商"；
 -- 2. 唯一约束：user.username/id_card、manufacturer.license_no/username、
 --    nurse.employee_no、institution_admin.username、super_admin.username、
---    batch(manufacturer_id, batch_no)、appointment(user_id, shift_id)；
+--    batch(manufacturer_id, batch_no)、appointment(user_id, active_shift_id)；
 -- 3. CHECK 约束（MySQL 8.0.16+ 强制执行，本机 8.0.11 仅解析不强制，
 --    已用 UNSIGNED 类型在数据库层面兜底非负，其余由应用层校验）。
 -- =============================================================================
@@ -212,7 +212,7 @@ CREATE TABLE vaccine_stock (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存表（机构疫苗库存，按批次）';
 
 -- -----------------------------------------------------------------------------
--- 11. appointment 预约表（核心业务表；唯一索引 (user_id, shift_id) 防同一班次重复预约）
+-- 11. appointment 预约表（待接种/已完成同班次唯一，已取消保留历史并允许重新预约）
 -- -----------------------------------------------------------------------------
 CREATE TABLE appointment (
   appointment_id   BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT COMMENT '预约ID',
@@ -227,7 +227,8 @@ CREATE TABLE appointment (
   cancel_reason    VARCHAR(100)              DEFAULT NULL   COMMENT '取消原因（用户取消/班次停诊/疫苗批次过期）',
   status           TINYINT          NOT NULL DEFAULT 1      COMMENT '状态：1=待接种 2=已完成 3=已取消',
   PRIMARY KEY (appointment_id),
-  UNIQUE KEY uk_appointment_user_shift (user_id, shift_id),
+  active_shift_id BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN status IN (1, 2) THEN shift_id ELSE NULL END) STORED,
+  UNIQUE KEY uk_appointment_user_active_shift (user_id, active_shift_id),
   KEY idx_appointment_user (user_id),
   KEY idx_appointment_shift (shift_id),
   CONSTRAINT fk_appointment_user FOREIGN KEY (user_id) REFERENCES `user` (user_id),

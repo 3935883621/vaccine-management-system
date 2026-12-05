@@ -52,6 +52,7 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="form.shiftId ? '编辑班次' : '新增班次'" width="480px">
+      <el-alert v-if="form.shiftId" title="已有预约记录的班次只能调整名额与状态；更换护士或时段请停诊后新建。" type="info" :closable="false" style="margin-bottom: 12px" />
       <el-form :model="form" label-width="100px">
         <el-form-item label="护士" required>
           <el-select v-model="form.nurseId" style="width: 100%">

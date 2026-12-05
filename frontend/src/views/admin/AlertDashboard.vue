@@ -1,8 +1,13 @@
 <template>
   <div v-loading="loading">
+    <div class="alert-summary">
+      <div class="summary-item warning"><span>临期批次</span><strong>{{ alerts.nearExpiryStocks.length }}<small>批</small></strong><p>距有效期不超过 30 天</p></div>
+      <div class="summary-item danger"><span>过期批次</span><strong>{{ alerts.expiredStocks.length }}<small>批</small></strong><p>已封锁，禁止出库</p></div>
+      <div class="summary-item info"><span>低库存疫苗</span><strong>{{ alerts.lowStockVaccines.length }}<small>种</small></strong><p>关注可用余量，及时补货</p></div>
+    </div>
     <el-card shadow="never" class="toolbar-card">
       <div class="toolbar">
-        <span class="title">{{ alerts.institutionName }} · 库存预警看板（{{ alerts.scanDate }}）</span>
+        <span class="scan-info"><strong>{{ alerts.institutionName || '库存预警' }}</strong><span>扫描日期：{{ alerts.scanDate || '—' }}</span></span>
         <el-button type="primary" :loading="scanning" @click="onScan">立即扫描</el-button>
       </div>
     </el-card>
@@ -148,6 +153,16 @@ async function onDestroy(row) {
 </script>
 
 <style scoped>
+.alert-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
+.summary-item { border: 1px solid var(--el-border-color-light); border-radius: 10px; background: #fff; padding: 20px 24px; }
+.summary-item > span { font-size: 13px; color: #65767f; }
+.summary-item strong { display: block; font-size: 32px; line-height: 1.4; font-weight: 600; margin: 9px 0; font-variant-numeric: tabular-nums; }
+.summary-item small { font-size: 12px; font-weight: 400; margin-left: 8px; color: #8b989d; }
+.summary-item p { font-size: 12px; color: #8b989d; }
+.warning strong { color: #ae751c; } .danger strong { color: #c24e4e; } .info strong { color: #52798a; }
+.scan-info { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.scan-info > span { font-size: 12px; color: #85959c; }
+@media (max-width: 600px) { .alert-summary { gap: 8px; } .summary-item { padding: 16px 10px; } .summary-item strong { font-size: 27px; } .summary-item p { font-size: 11px; line-height: 1.6; } }
 .toolbar-card {
   margin-bottom: 12px;
 }

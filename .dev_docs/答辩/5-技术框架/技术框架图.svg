@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#16857f" stroke-width="1.5"/></marker></defs>
+<rect width="1600" height="900" fill="#f4f7fa"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect x="76" y="55" width="8" height="51" rx="4" fill="#16857f"/>
+<text x="105" y="97" font-size="42" font-weight="700" fill="#153047">技术框架</text>
+<text x="80" y="151" font-size="26" fill="#34495e">Vue 前端通过 HTTP 接口访问 Spring Boot 单体后端，由业务服务组织事务并读写 MySQL。</text>
+<g fill="#fff" stroke="#dce5ec" stroke-width="1.5"><rect x="80" y="196" width="360" height="365" rx="16"/><rect x="530" y="196" width="610" height="365" rx="16"/><rect x="1230" y="196" width="290" height="365" rx="16"/></g>
+<g fill="#12645f" font-size="29" font-weight="700" text-anchor="middle"><text x="260" y="241">前端交互层</text><text x="835" y="241">后端接口与业务层</text><text x="1375" y="241">数据库</text></g>
+<g fill="#34495e" font-size="24">
+<text x="108" y="293">Vue 3 ＋ Element Plus</text><text x="108" y="339">Vue Router：角色页面路由</text><text x="108" y="385">Pinia：管理登录态</text><text x="108" y="431">axios：HTTP 请求与响应</text><text x="108" y="477">Vite：开发服务与接口代理</text>
+<text x="1260" y="295">MySQL · InnoDB</text><text x="1260" y="345">13 张业务表</text><text x="1260" y="395">主外键与唯一约束</text><text x="1260" y="445">关联查询与持久化</text><text x="1260" y="495">事务与行级锁</text>
+</g>
+<g fill="#e2f1ef"><rect x="555" y="266" width="560" height="49" rx="9"/><rect x="555" y="331" width="560" height="49" rx="9"/><rect x="555" y="396" width="560" height="49" rx="9"/><rect x="555" y="461" width="560" height="49" rx="9"/></g>
+<g fill="#153047" font-size="23" text-anchor="middle"><text x="835" y="299">认证拦截器：JWT 校验 ＋ 角色检查</text><text x="835" y="364">Controller：接收请求与参数校验</text><text x="835" y="429">Service：业务规则、归属校验与事务</text><text x="835" y="494">Mapper：MyBatis-Plus ＋ 定制 SQL</text></g>
+<g stroke="#16857f" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M440 309H520"/><path d="M530 461H450"/><path d="M1140 363H1220"/><path d="M1230 455H1150"/><path d="M835 315V326"/><path d="M835 380V391"/><path d="M835 445V456"/></g>
+<g fill="#607286" font-size="17" text-anchor="middle"><text x="485" y="293">HTTP</text><text x="485" y="490">JSON</text><text x="1185" y="348">SQL/JDBC</text><text x="1185" y="484">结果</text></g>
+<text x="835" y="540" text-anchor="middle" font-size="20" fill="#607286">Java 25 · Spring Boot 3 · Spring MVC</text>
+<rect x="80" y="584" width="1440" height="62" rx="12" fill="#e2f1ef"/>
+<text x="105" y="623" font-size="23" fill="#12645f">配套能力：BCrypt 密码哈希 · HikariCP 连接池 · Spring 定时扫描 → 业务服务 → 数据库</text>
+<rect x="80" y="670" width="1440" height="116" rx="14" fill="#153047"/>
+<text x="108" y="711" font-size="25" fill="#fff">本地启动：Windows ＋ Maven ＋ npm；项目脚本统一启停前后端</text>
+<text x="108" y="754" font-size="23" fill="#d5e6ee">浏览器 localhost:4442 → Vite /api 代理 → 后端 localhost:4441 → MySQL localhost:3306/vaccine_db</text>
+<text x="80" y="827" font-size="22" fill="#34495e">选型考虑：组件化页面开发 · 分层组织业务 · 定制加锁 SQL · 关系建模与事务控制</text>
+<text x="80" y="869" font-size="18" fill="#607286">图中地址来自当前配置，非在线状态证明；开发代理与本地启动不代表生产部署验收。</text>
+</g></svg>

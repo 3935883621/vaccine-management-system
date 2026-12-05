@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#16857f" stroke-width="1.5"/></marker></defs>
+<rect width="1600" height="900" fill="#f4f7fa"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect x="76" y="55" width="8" height="51" rx="4" fill="#16857f"/><text x="105" y="97" font-size="42" font-weight="700" fill="#153047">功能设计 · 预约与接种流程</text>
+<text x="80" y="151" font-size="25" fill="#34495e">预约占用资源，接种消耗锁定库存，取消释放资源并保留原因。</text>
+<g fill="#fff" stroke="#c2d9df" stroke-width="1.5">
+<rect x="80" y="190" width="330" height="106" rx="14"/><rect x="480" y="190" width="630" height="106" rx="14"/>
+<rect x="1180" y="190" width="340" height="106" rx="14" fill="#fff1ea"/>
+<rect x="480" y="351" width="630" height="100" rx="14" fill="#e2f1ef"/>
+<rect x="80" y="531" width="430" height="139" rx="14"/><rect x="585" y="531" width="430" height="139" rx="14"/><rect x="1090" y="531" width="430" height="139" rx="14"/>
+</g>
+<g stroke="#16857f" stroke-width="2.5" fill="none" marker-end="url(#a)">
+<path d="M410 243H470"/><path d="M1110 243H1170"/><path d="M795 296V341"/>
+<path d="M795 451V491H295V521"/><path d="M795 451V521"/><path d="M795 491H1305V521"/>
+</g>
+<g fill="#153047" font-size="26" font-weight="700" text-anchor="middle">
+<text x="245" y="231">居民提交预约</text><text x="795" y="231">班次余位、库存与预约规则校验</text><text x="1350" y="231">失败：返回原因</text>
+<text x="795" y="389">通过：写入“待接种”预约</text>
+<text x="295" y="570">机构确认接种</text><text x="800" y="570">居民按规则取消</text><text x="1305" y="570">停诊／库存过期</text>
+</g>
+<g fill="#34495e" font-size="22" text-anchor="middle">
+<text x="245" y="271">选择疫苗、机构及班次</text><text x="795" y="271">近效期选库存；检查剂次、重复预约与时段冲突</text><text x="1350" y="271">事务内业务异常回滚</text>
+<text x="795" y="426">可用量 −1，锁定量 ＋1，班次待接种人数 ＋1</text>
+<text x="295" y="610">锁定量 −1，班次计数 −1</text><text x="295" y="646">置“已完成”，写入接种时间</text>
+<text x="800" y="610">距班次开始至少 24 小时</text><text x="800" y="646">释放资源，置“已取消”并记原因</text>
+<text x="1305" y="610">系统取消关联待接种预约</text><text x="1305" y="646">释放资源，过期库存仍封锁</text>
+</g>
+<text x="837" y="326" font-size="20" fill="#12645f">通过</text><text x="1121" y="225" font-size="18" fill="#956244">失败</text>
+<rect x="80" y="720" width="1440" height="87" rx="14" fill="#153047"/>
+<text x="110" y="756" font-size="24" fill="#fff">资源口径：可用量 ＋ 锁定量 ＝ 当前剩余物理库存</text>
+<text x="110" y="790" font-size="22" fill="#d5e6ee">普通取消恢复可用量；过期扫描批量释放锁定后封锁库存；班次计数当前表示待接种人数。</text>
+<text x="80" y="851" font-size="18" fill="#607286">效期覆盖接种日；班次开始后不可预约；确认接种须在班次时段内并复核效期。</text>
+<text x="80" y="879" font-size="18" fill="#607286">取消后可重约并保留历史；接种记录来自已完成预约；关键并发路径已通过隔离 MySQL 回归。</text>
+</g></svg>
+

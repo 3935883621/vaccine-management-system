@@ -156,10 +156,10 @@ public class InstitutionAdminController {
         return Result.ok(institutionAdminService.listAlerts());
     }
 
-    /** 手动触发库存扫描（与每日 02:00 定时任务同一逻辑，全局扫描） */
+    /** 手动扫描本机构，机构 ID 从登录管理员获取。 */
     @PostMapping("/alerts/scan")
     public Result<ScanResultVO> scanAlerts() {
-        return Result.ok(stockAlertService.scan());
+        return Result.ok(stockAlertService.scanInstitution(institutionAdminService.myInstitution().getInstitutionId()));
     }
 
     /** 销毁过期批次（仅 status=3 且 locked=0；quantity 置 0、status→4，记录保留） */

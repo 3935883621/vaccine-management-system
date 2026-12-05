@@ -229,11 +229,20 @@ public class SuperAdminService {
                     }
                 }
             }
-            // 全量替换
-            vaccineManufacturerMapper.delete(new LambdaQueryWrapper<VaccineManufacturer>()
-                    .eq(VaccineManufacturer::getVaccineId, vaccineId));
+            // 仅删除移除的关联；保留已有批次引用的未变关联，避免外键阻止普通编辑。
+            Set<Long> existingIds = existing.stream().map(VaccineManufacturer::getManufacturerId)
+                    .collect(Collectors.toSet());
+            for (Long oldId : existingIds) {
+                if (!newIds.contains(oldId)) {
+                    vaccineManufacturerMapper.delete(new LambdaQueryWrapper<VaccineManufacturer>()
+                            .eq(VaccineManufacturer::getVaccineId, vaccineId)
+                            .eq(VaccineManufacturer::getManufacturerId, oldId));
+                }
+            }
             for (Long mfrId : newIds) {
-                linkManufacturer(vaccineId, mfrId);
+                if (!existingIds.contains(mfrId)) {
+                    linkManufacturer(vaccineId, mfrId);
+                }
             }
         }
         return vaccineVOWithManufacturers(vaccine, mfrNames);

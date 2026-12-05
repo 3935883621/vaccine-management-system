@@ -34,6 +34,7 @@ public class StockAlertService {
     private final VaccineStockMapper vaccineStockMapper;
     private final AppointmentMapper appointmentMapper;
     private final ShiftMapper shiftMapper;
+    private final AppointmentLifecycleService appointmentLifecycleService;
 
     /** 临期预警天数（配置：vaccine.near-expiry-days） */
     @Value("${vaccine.near-expiry-days}")
@@ -47,42 +48,55 @@ public class StockAlertService {
     @Scheduled(cron = "${vaccine.alert-scan-cron:0 0 2 * * *}")
     @Transactional
     public ScanResultVO scan() {
+        return scanScope(null);
+    }
+
+    /** 手动扫描仅处理当前管理员所属机构；定时入口仍处理全局。 */
+    @Transactional
+    public ScanResultVO scanInstitution(Long institutionId) {
+        if (institutionId == null) {
+            throw com.vaccine.common.BusinessException.badRequest("机构不能为空");
+        }
+        return scanScope(institutionId);
+    }
+
+    private ScanResultVO scanScope(Long institutionId) {
         LocalDate today = LocalDate.now();
         LocalDate nearDeadline = today.plusDays(nearExpiryDays);
         ScanResultVO result = new ScanResultVO();
         result.setScanDate(today);
 
-        // 1. 过期封锁：expiry_date < today 且 status ∈ {1,2}
+        // 扫描是低频批处理，按主键预锁全部班次，统一 shift → appointment → stock 顺序。
+        // 防止跨午夜提交、取消、确认或停诊使扫描使用过时的待接种列表。
+        for (Shift shift : shiftMapper.selectList(new LambdaQueryWrapper<Shift>()
+                .eq(institutionId != null, Shift::getInstitutionId, institutionId).orderByAsc(Shift::getShiftId))) {
+            shiftMapper.selectByIdForUpdate(shift.getShiftId());
+        }
         List<VaccineStock> expiredStocks = vaccineStockMapper.selectList(new LambdaQueryWrapper<VaccineStock>()
+                .eq(institutionId != null, VaccineStock::getInstitutionId, institutionId)
                 .in(VaccineStock::getStatus, 1, 2)
-                .lt(VaccineStock::getExpiryDate, today));
-        for (VaccineStock stock : expiredStocks) {
-            // 1a. 自动取消关联待接种预约：锁班次行 → 预约置取消 → 班次名额释放
-            List<Appointment> pendings = appointmentMapper.selectList(new LambdaQueryWrapper<Appointment>()
-                    .eq(Appointment::getStockId, stock.getStockId())
-                    .eq(Appointment::getStatus, 1));
+                .lt(VaccineStock::getExpiryDate, today)
+                .orderByAsc(VaccineStock::getStockId));
+        for (VaccineStock candidate : expiredStocks) {
+            List<Appointment> pendings = appointmentMapper.selectPendingByStockForUpdate(candidate.getStockId());
+            // 当前读：重复扫描在等待行锁后必须重新检查状态。
+            VaccineStock stock = vaccineStockMapper.selectByIdForUpdate(candidate.getStockId());
+            if (stock == null || !(Integer.valueOf(1).equals(stock.getStatus()) || Integer.valueOf(2).equals(stock.getStatus()))
+                    || !stock.getExpiryDate().isBefore(today)) {
+                continue;
+            }
             for (Appointment appt : pendings) {
-                shiftMapper.selectByIdForUpdate(appt.getShiftId());
-                appt.setStatus(3);
-                appt.setCancelReason("疫苗批次过期");
-                appointmentMapper.updateById(appt);
-                shiftMapper.update(null, new LambdaUpdateWrapper<Shift>()
-                        .eq(Shift::getShiftId, appt.getShiftId())
-                        .gt(Shift::getCurrentCount, 0)
-                        .setSql("current_count = current_count - 1"));
+                appointmentLifecycleService.cancelLocked(appt, "疫苗批次过期");
                 result.setCancelledAppointments(result.getCancelledAppointments() + 1);
             }
-            // 1b. 释放锁定并封锁：quantity += locked（MySQL 单表 UPDATE 从左到右求值）、locked=0、status=3
             vaccineStockMapper.update(null, new LambdaUpdateWrapper<VaccineStock>()
                     .eq(VaccineStock::getStockId, stock.getStockId())
-                    .setSql("quantity = quantity + locked_quantity")
-                    .setSql("locked_quantity = 0")
                     .set(VaccineStock::getStatus, 3));
             result.setExpiredBlocked(result.getExpiredBlocked() + 1);
         }
-
         // 2. 临期标记：status=1 且 today <= expiry_date <= today+阈值 → status=2（仍可出库）
         int nearRows = vaccineStockMapper.update(null, new LambdaUpdateWrapper<VaccineStock>()
+                .eq(institutionId != null, VaccineStock::getInstitutionId, institutionId)
                 .eq(VaccineStock::getStatus, 1)
                 .ge(VaccineStock::getExpiryDate, today)
                 .le(VaccineStock::getExpiryDate, nearDeadline)

@@ -9,8 +9,8 @@
       -> 机构确认接种 -> 全链路追溯 -> 居民查看接种记录 -> 第 2 剂预约
       -> 预警扫描（临期/低库存）-> 过期批次自动封锁并取消预约
       -> 居民查看取消原因 -> 销毁过期疫苗 -> 数据一致性核对
-    主流程无人工改库；仅"过期封锁"一步由脚本用 SQL 将批次有效期改为昨日，
-    以触发定时扫描的过期逻辑（等价于时间快进）。
+    仅在演示库运行：确认接种前用 SQL 将演示班次及预约日期调至今天，模拟进入接种时段；
+    过期封锁步骤再将批次有效期改为昨日，模拟效期推进。以上不属于普通业务接口。
 
 .PARAMETER Reset
     执行 sql/01_schema.sql + sql/02_data.sql 重置数据库为演示初始状态后再开始。
@@ -114,7 +114,7 @@ Sql "DELETE FROM appointment WHERE stock_id IN (SELECT stock_id FROM vaccine_sto
      DELETE FROM institution_admin WHERE username = 'demo_admin';
      DELETE FROM institution WHERE name LIKE 'DEMO%';
      DELETE FROM manufacturer WHERE username = 'demo_mfr';
-     DELETE FROM `user` WHERE username = 'demo_user';" | Out-Null
+     DELETE FROM ``user`` WHERE username = 'demo_user';" | Out-Null
 Ok '演示数据已清理，环境就绪'
 
 # ---------- [1] 超级管理员注册机构与生产商 ----------
@@ -198,6 +198,9 @@ ExpectFail '同时段冲突预约被拒（班次 C 与 A 重叠）' { Post '/api
 
 # ---------- [7] 机构确认接种 + 全链路追溯 ----------
 Step 7 '机构确认接种，并演示库存全链路追溯'
+ExpectFail '未到班次时段拒绝提前确认接种' { Post "/api/institution-admin/appointments/$($bk1.data.appointmentId)/confirm" $hA } 400
+Write-Host '  [模拟时间推进，仅演示库] 将班次 A 和预约日期调整为今天，进入接种时段。'
+Sql "UPDATE shift SET shift_date=CURDATE(), start_time='00:00:00', end_time='23:59:59' WHERE shift_id=$($shA1.data.shiftId); UPDATE appointment SET appointment_date=CURDATE() WHERE shift_id=$($shA1.data.shiftId);" | Out-Null
 $cf = Post "/api/institution-admin/appointments/$($bk1.data.appointmentId)/confirm" $hA
 if ($cf.code -eq 200) { Ok '第 1 剂接种完成（锁定库存已扣减，预约置为已完成）' }
 else { Bad "确认接种失败 code=$($cf.code)" }

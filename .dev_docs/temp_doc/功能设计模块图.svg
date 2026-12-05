@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#f4f7fa"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect x="76" y="65" width="8" height="51" rx="4" fill="#16857f"/>
+<text x="105" y="107" font-size="44" font-weight="700" fill="#153047">功能设计 · 模块划分</text>
+<text x="80" y="168" font-size="26" fill="#34495e">以供货、入库、预约与接种为主线，将业务功能细化至二级。</text>
+<rect x="535" y="203" width="530" height="70" rx="14" fill="#153047"/>
+<text x="800" y="249" font-size="30" text-anchor="middle" fill="#fff" font-weight="700">疫苗管理系统</text>
+<path d="M800 273V308 M212 344V308H1388V344 M506 308V344 M800 308V344 M1094 308V344" stroke="#16857f" stroke-width="2.5" fill="none"/>
+<g fill="#fff" stroke="#dce5ec" stroke-width="1.5">
+<rect x="80" y="344" width="264" height="353" rx="14"/><rect x="374" y="344" width="264" height="353" rx="14"/><rect x="668" y="344" width="264" height="353" rx="14"/><rect x="962" y="344" width="264" height="353" rx="14"/><rect x="1256" y="344" width="264" height="353" rx="14"/>
+</g>
+<g fill="#12645f" font-size="25" font-weight="700" text-anchor="middle">
+<text x="212" y="390">基础资料与账号</text><text x="506" y="390">产品批次与供货</text><text x="800" y="390">机构人员与排班</text><text x="1094" y="390">库存与预警</text><text x="1388" y="390">预约与接种</text>
+</g>
+<g fill="#34495e" font-size="23">
+<text x="101" y="449">机构及管理员创建</text><text x="101" y="498">生产商账号创建</text><text x="101" y="547">机构与生产商维护</text>
+<text x="395" y="449">疫苗及厂商关联</text><text x="395" y="498">生产批次管理</text><text x="395" y="547">供货与入库进度</text>
+<text x="689" y="449">护士信息维护</text><text x="689" y="498">通用班次管理</text><text x="689" y="547">停诊及预约取消</text><text x="689" y="596">排班库存摘要</text>
+<text x="983" y="449">分批入库与汇总</text><text x="983" y="498">效期及低库存预警</text><text x="983" y="547">过期库存销毁</text><text x="983" y="596">批次关联追溯</text>
+<text x="1277" y="449">疫苗机构班次查询</text><text x="1277" y="498">预约校验与锁定</text><text x="1277" y="547">取消与确认接种</text><text x="1277" y="596">预约及接种记录</text>
+</g>
+<g fill="#607286" font-size="20" text-anchor="middle"><text x="212" y="665">超级管理员</text><text x="506" y="665">生产商</text><text x="800" y="665">机构管理员</text><text x="1094" y="650">机构管理员</text><text x="1094" y="678">系统定时任务</text><text x="1388" y="650">居民</text><text x="1388" y="678">机构管理员</text></g>
+<rect x="80" y="748" width="1440" height="82" rx="14" fill="#153047"/>
+<text x="110" y="799" font-size="26" fill="#fff">共同支撑：身份认证 · 角色限制 · 数据归属校验 · 业务事务控制</text>
+<text x="80" y="868" font-size="18" fill="#607286">按现有功能归纳模块；超管疫苗维护尚缺页面；相关并发与时间边界仍待完善和验收。</text>
+</g></svg>

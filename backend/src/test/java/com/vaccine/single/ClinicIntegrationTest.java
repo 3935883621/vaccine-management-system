@@ -69,7 +69,10 @@ class ClinicIntegrationTest {
     void price(BigDecimal v,BigDecimal s){clinic.price(batch,map("vaccine_fee",v,"service_fee",s,"price_region","虚构演示地区","price_basis","仅用于测试，不是正式收费依据","price_valid_from",Rules.today().minusDays(1).toString(),"price_valid_to",Rules.today().plusMonths(6).toString()));}
     long shift(int capacity,int day){schedule();var start=Rules.today().plusDays(day).atTime(9,0);long id=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at",start.toString(),"ends_at",start.plusHours(1).toString(),"capacity",capacity)),"shift_id");clinic.publish(id);return id;}
     long resident(String name){UserContext.clear();return n(clinic.register(map("username",name,"password","Resident-123!","name",name,"birth_date","2000-01-01","phone","13800000000","document_type","PASSPORT","document_no","TEST-"+name)),"user_id");}
-    long book(long user,long shift,String request){as(user,Role.RESIDENT);return n(clinic.book(map("shift_id",shift,"request_key",request)),"appointment_id");}
+    Map<String,Object> bookingData(long shift,String request){return map("shift_id",shift,"request_key",request,"accept_payment_policy",true,"payment_policy",SimulatedPaymentService.POLICY);}
+    long prepaidBook(long user,long shift){as(user,Role.RESIDENT);return n(clinic.book(bookingData(shift,UUID.randomUUID().toString())),"appointment_id");}
+    // Preserve coverage for appointments saved before the prepayment upgrade: no new charge or policy.
+    long book(long user,long shift,String request){as(user,Role.RESIDENT);long id=n(clinic.book(bookingData(shift,request)),"appointment_id");db.update("DELETE FROM charge_order WHERE appointment_id=?",id);return id;}
     long book(long user,long shift){return book(user,shift,UUID.randomUUID().toString());}
     void start(long shift){db.update("UPDATE shift SET starts_at=?,ends_at=? WHERE shift_id=?",Rules.now().minusHours(1),Rules.now().plusHours(1),shift);}
     long charge(long appointment){schedule();clinic.precheck(appointment,map("professional_id",staff,"result","PASS","precheck_ref","虚构核查记录","consent_ref","虚构同意书"));return n(clinic.charge(appointment),"charge_id");}
@@ -92,15 +95,15 @@ class ClinicIntegrationTest {
     @Test void a03_lastSeatConcurrencyAndRequestRetry() throws Exception {
         long s=shift(1,1),u=resident("resident1"),v=resident("resident2");var ready=new CountDownLatch(2);var go=new CountDownLatch(1);
         try(var pool=Executors.newFixedThreadPool(2)){
-            List<Future<Boolean>> results=new ArrayList<>();for(long user:List.of(u,v))results.add(pool.submit(()->{as(user,Role.RESIDENT);ready.countDown();go.await();try{clinic.book(map("shift_id",s,"request_key","request-"+user));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));
+            List<Future<Boolean>> results=new ArrayList<>();for(long user:List.of(u,v))results.add(pool.submit(()->{as(user,Role.RESIDENT);ready.countDown();go.await();try{clinic.book(bookingData(s,"request-"+user));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));
             assertTrue(ready.await(10,TimeUnit.SECONDS));go.countDown();int success=0;for(var result:results)if(result.get(15,TimeUnit.SECONDS))success++;assertEquals(1,success);
         }
-        var a=db.queryForMap("SELECT a.*,r.user_id FROM appointment a JOIN resident r ON r.resident_id=a.resident_id");as(n(a,"user_id"),Role.RESIDENT);assertEquals(n(a,"appointment_id"),n(clinic.book(map("shift_id",s,"request_key",a.get("request_key"))),"appointment_id"));stock(100,1);
+        var a=db.queryForMap("SELECT a.*,r.user_id FROM appointment a JOIN resident r ON r.resident_id=a.resident_id");as(n(a,"user_id"),Role.RESIDENT);assertEquals(n(a,"appointment_id"),n(clinic.book(bookingData(s,a.get("request_key").toString())),"appointment_id"));stock(100,1);
     }
     @Test void a04_sameDayConcurrentBookingAndPrivacy() throws Exception {
         long s=shift(3,1);schedule();var t=Rules.today().plusDays(1).atTime(11,0);long s2=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at",t.toString(),"ends_at",t.plusHours(1).toString(),"capacity",3)),"shift_id");clinic.publish(s2);
         long u=resident("sameDay"),other=resident("other");
-        try(var pool=Executors.newFixedThreadPool(2)){var go=new CountDownLatch(1);List<Future<Boolean>> results=new ArrayList<>();for(long slot:List.of(s,s2))results.add(pool.submit(()->{as(u,Role.RESIDENT);go.await();try{clinic.book(map("shift_id",slot,"request_key",UUID.randomUUID().toString()));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));go.countDown();int wins=0;for(var result:results)if(result.get(15,TimeUnit.SECONDS))wins++;assertEquals(1,wins);}
+        try(var pool=Executors.newFixedThreadPool(2)){var go=new CountDownLatch(1);List<Future<Boolean>> results=new ArrayList<>();for(long slot:List.of(s,s2))results.add(pool.submit(()->{as(u,Role.RESIDENT);go.await();try{clinic.book(bookingData(slot,UUID.randomUUID().toString()));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));go.countDown();int wins=0;for(var result:results)if(result.get(15,TimeUnit.SECONDS))wins++;assertEquals(1,wins);}
         long appointment=scalar("SELECT appointment_id FROM appointment");as(other,Role.RESIDENT);assertTrue(clinic.appointments().isEmpty());assertThrows(BusinessException.class,()->clinic.cancel(appointment,map("reason","越权")));
         assertThrows(org.springframework.dao.DuplicateKeyException.class,()->clinic.register(map("username","duplicate","password","Resident-123!","name","重复","birth_date","2000-01-01","phone","13800000000","document_type","PASSPORT","document_no","TEST-sameDay")));
     }
@@ -207,5 +210,70 @@ class ClinicIntegrationTest {
         superuser();clinic.accountEnabled(purchaser,map("enabled",true));
         mvc.perform(post("/api/auth/login").contentType("application/json").content(json.writeValueAsString(map("username","purchaser","password","Purchaser-123!"))))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.token").isNotEmpty()).andExpect(jsonPath("$.data.role").value("PURCHASER"));
+    }
+    Map<String,Object> newCharge(long appointment){return db.queryForMap("SELECT * FROM charge_order WHERE appointment_id=?",appointment);}
+    void deposit(long user,long appointment){as(user,Role.RESIDENT);clinic.prepay(appointment,map("request_key","prepay-"+appointment));}
+    void cancelPrepaid(long user,long appointment){as(user,Role.RESIDENT);var quote=clinic.cancellationQuote(appointment);clinic.cancel(appointment,map("reason","模拟取消","expected_retained",quote.get("retained")));}
+    Map<?,?> currentSummary(){superuser();return (Map<?,?>)clinic.finance(map("from",Rules.today().toString(),"to",Rules.today().toString())).get("summary");}
+    @Test void prepaidBookingConsentDepositBalanceAndActualVaccinationAreSeparate(){
+        long s=shift(2,2),u=resident("prepaid-flow"),other=resident("prepaid-other");as(u,Role.RESIDENT);
+        assertThrows(BusinessException.class,()->clinic.book(map("shift_id",s,"request_key","missing-consent")));
+        long a=prepaidBook(u,s);assertEquals(new BigDecimal("24.00"),newCharge(a).get("prepayment_amount"));assertEquals("PREPAY_PENDING",newCharge(a).get("status"));assertEquals(0,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,2);
+        as(other,Role.RESIDENT);assertThrows(BusinessException.class,()->clinic.prepay(a,map("request_key","other-pays")));as(u,Role.RESIDENT);
+        clinic.prepay(a,map("request_key","same-payment"));clinic.prepay(a,map("request_key","same-payment"));clinic.prepay(a,map("request_key","repeated-click"));
+        assertEquals(1,scalar("SELECT COUNT(*) FROM money_transaction WHERE type='PREPAYMENT' AND simulated=1"));assertEquals(new BigDecimal("24.00"),currentSummary().get("collected"));stock(100,2);
+        start(s);charge(a);schedule();assertThrows(BusinessException.class,()->complete(a));
+        as(u,Role.RESIDENT);clinic.simulateBalance(a,map("request_key","balance-"+a));clinic.simulateBalance(a,map("request_key","balance-"+a));
+        assertEquals(new BigDecimal("96.00"),db.queryForObject("SELECT amount FROM money_transaction WHERE type='COLLECTION'",BigDecimal.class));
+        assertEquals(new BigDecimal("120.00"),currentSummary().get("collected"));stock(100,2);complete(a);stock(99,1);
+    }
+    @Test void earlyCancellationRefundsDepositAndLateCancellationRetainsOnlyDeposit(){
+        long s=shift(4,2),u=resident("early-cancel"),v=resident("late-cancel");long a=prepaidBook(u,s);deposit(u,a);cancelPrepaid(u,a);cancelPrepaid(u,a);
+        assertEquals("REFUNDED",newCharge(a).get("status"));assertEquals(new BigDecimal("0.00"),newCharge(a).get("final_receivable"));assertEquals(1,scalar("SELECT COUNT(*) FROM money_transaction WHERE type='PREPAY_REFUND'"));
+        long b=prepaidBook(v,s);deposit(v,b);db.update("UPDATE shift SET starts_at=?,ends_at=? WHERE shift_id=?",Rules.now().plusHours(23),Rules.now().plusHours(24),s);
+        as(v,Role.RESIDENT);var quote=clinic.cancellationQuote(b);assertEquals(new BigDecimal("24.00"),quote.get("retained"));
+        assertThrows(BusinessException.class,()->clinic.cancel(b,map("reason","旧报价","expected_retained","0.00")));assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,b));
+        cancelPrepaid(v,b);assertEquals("RETAINED",newCharge(b).get("status"));assertEquals(new BigDecimal("24.00"),newCharge(b).get("retained_amount"));
+        var summary=currentSummary();assertEquals(new BigDecimal("48.00"),summary.get("collected"));assertEquals(new BigDecimal("24.00"),summary.get("refunded"));assertEquals(new BigDecimal("24.00"),summary.get("net_collected"));assertEquals(new BigDecimal("24.00"),summary.get("cancellation_fee"));assertEquals(new BigDecimal("24.00"),summary.get("receivable"));stock(100,4);
+    }
+    @Test void noShowRetainsPaidDepositButDoesNotInventUnpaidFees(){
+        long s=shift(3,2),u=resident("paid-no-show"),v=resident("unpaid-no-show"),a=prepaidBook(u,s),b=prepaidBook(v,s);deposit(u,a);
+        db.update("UPDATE shift SET starts_at=?,ends_at=? WHERE shift_id=?",Rules.now().minusHours(2),Rules.now().minusHours(1),s);schedule();clinic.close(s,map("service_checked",true),false);clinic.close(s,map("service_checked",true),false);
+        assertEquals("RETAINED",newCharge(a).get("status"));assertEquals("VOID",newCharge(b).get("status"));assertEquals("NO_SHOW",newCharge(a).get("retained_reason"));stock(100,0);
+        assertEquals(new BigDecimal("24.00"),currentSummary().get("no_show_fee"));assertEquals(1,scalar("SELECT COUNT(*) FROM money_transaction"));
+    }
+    @Test void institutionCancellationAndFailedPrecheckRefundAutomatically(){
+        long s=shift(2,2),u=resident("institution-refund"),a=prepaidBook(u,s);deposit(u,a);schedule();clinic.close(s,map("reason","机构取消"),true);stock(100,0);
+        assertEquals("REFUNDED",newCharge(a).get("status"));
+        long s2=shift(2,3),v=resident("precheck-refund"),b=prepaidBook(v,s2);deposit(v,b);start(s2);schedule();clinic.precheck(b,map("professional_id",staff,"result","FAIL","reason","专业核查未通过","precheck_ref","虚构核查"));
+        assertEquals("REFUNDED",newCharge(b).get("status"));assertEquals(new BigDecimal("0.00"),currentSummary().get("net_collected"));assertEquals(2,scalar("SELECT COUNT(*) FROM money_transaction WHERE type='PREPAY_REFUND'"));stock(100,2);
+    }
+    @Test void paidBalanceAndDepositBothRefundWhenNoVaccinationOccurs(){
+        long s=shift(2,2),u=resident("fully-refund"),a=prepaidBook(u,s);deposit(u,a);start(s);charge(a);schedule();clinic.simulateBalance(a,map("request_key","full-balance"));clinic.notVaccinated(a,map("reason","现场最终未接种"));
+        assertEquals("REFUNDED",newCharge(a).get("status"));assertEquals(2,scalar("SELECT COUNT(*) FROM money_transaction WHERE original_money_id IS NOT NULL AND simulated=1"));
+        assertEquals(new BigDecimal("120.00"),currentSummary().get("refunded"));assertEquals(new BigDecimal("0.00"),currentSummary().get("net_collected"));stock(100,2);
+    }
+    @Test void simulatedRefundFailureRollsBackCancellationAndFreeReservationNeedsNoPayment(){
+        long s=shift(2,2),u=resident("refund-rollback"),a=prepaidBook(u,s);deposit(u,a);
+        db.execute("CREATE TRIGGER fail_money BEFORE INSERT ON money_transaction FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='test refund failure'");
+        assertThrows(Exception.class,()->cancelPrepaid(u,a));assertEquals("PREPAID",newCharge(a).get("status"));assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertEquals(1,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,2);db.execute("DROP TRIGGER fail_money");cancelPrepaid(u,a);
+        superuser();db.update("UPDATE vaccine_batch SET service_category='PROGRAM' WHERE batch_id=?",batch);price(BigDecimal.ZERO,BigDecimal.ZERO);long s2=shift(1,3),v=resident("prepaid-free"),b=prepaidBook(v,s2);assertEquals("FREE",newCharge(b).get("status"));assertEquals(new BigDecimal("0.00"),newCharge(b).get("prepayment_amount"));
+        start(s2);charge(b);complete(b);assertEquals(2,scalar("SELECT COUNT(*) FROM money_transaction"));stock(99,2);
+    }
+    @Test void simulatedPaymentHttpUsesServerAmountAndRejectsOtherResident() throws Exception {
+        long s=shift(2,2),u=resident("http-prepay"),other=resident("http-prepay-other"),a=prepaidBook(u,s);
+        mvc.perform(post("/api/appointments/"+a+"/prepay").header("Authorization","Bearer "+jwt.generateToken(other,Role.RESIDENT)).contentType("application/json").content(json.writeValueAsString(map("request_key","foreign-payment"))))
+            .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/appointments/"+a+"/prepay").header("Authorization","Bearer "+jwt.generateToken(u,Role.RESIDENT)).contentType("application/json").content(json.writeValueAsString(map("request_key","http-payment","amount","0.01","simulated",0))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.amount").value(24.0)).andExpect(jsonPath("$.data.simulated").value(1)).andExpect(jsonPath("$.data.source_system").value("SIMULATOR"));
+        mvc.perform(get("/api/appointments/"+a+"/cancellation-quote").header("Authorization","Bearer "+jwt.generateToken(u,Role.RESIDENT)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.refund").value(24.0)).andExpect(jsonPath("$.data.retained").value(0.0));
+        assertEquals(1,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,2);
+    }
+    @Test void prepaymentRefundAcrossPeriodsDoesNotRewriteOriginalCashDate(){
+        long s=shift(1,2),u=resident("simulated-cross-period"),a=prepaidBook(u,s);deposit(u,a);
+        db.update("UPDATE money_transaction SET occurred_at=? WHERE type='PREPAYMENT'",Rules.now().minusDays(1));cancelPrepaid(u,a);
+        superuser();var yesterday=(Map<?,?>)clinic.finance(map("from",Rules.today().minusDays(1).toString(),"to",Rules.today().minusDays(1).toString())).get("summary");
+        assertEquals(new BigDecimal("24.00"),yesterday.get("net_collected"));assertEquals(new BigDecimal("-24.00"),currentSummary().get("net_collected"));
     }
 }

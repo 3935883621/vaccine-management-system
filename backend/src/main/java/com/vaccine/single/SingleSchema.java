@@ -24,6 +24,14 @@ public class SingleSchema implements ApplicationRunner {
         long legacy=jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('institution','vaccine_stock','workflow_version')",Long.class);
         if(legacy>0) throw new IllegalStateException("检测到旧版业务数据库，拒绝自动修改；请使用独立的v1.3数据库");
         try(var c=dataSource.getConnection()) {ScriptUtils.executeSqlScript(c,new ClassPathResource("single-schema.sql"));}
+        column("charge_order","payment_policy","VARCHAR(40) NOT NULL DEFAULT 'LEGACY_ONSITE'");
+        column("charge_order","prepayment_amount","DECIMAL(14,2) NOT NULL DEFAULT 0");
+        column("charge_order","policy_snapshot","VARCHAR(500)");
+        column("charge_order","retained_amount","DECIMAL(14,2) NOT NULL DEFAULT 0");
+        column("charge_order","retained_reason","VARCHAR(30)");
+        column("charge_order","settled_at","DATETIME");
+        column("charge_order","final_receivable","DECIMAL(14,2)");
+        column("money_transaction","simulated","TINYINT NOT NULL DEFAULT 0");
         if(jdbc.queryForObject("SELECT COUNT(*) FROM user_account WHERE role='SUPER_ADMIN'",Long.class)==0) {
             String password=System.getenv("VACCINE_BOOTSTRAP_PASSWORD");
             if(password==null||password.isBlank()) password=UUID.randomUUID().toString();
@@ -33,6 +41,10 @@ public class SingleSchema implements ApplicationRunner {
         }
         enforceSingleAdministrator();
         ready=true;
+    }
+    private void column(String table,String name,String type) {
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?",Long.class,table,name)==0)
+            jdbc.execute("ALTER TABLE "+table+" ADD COLUMN "+name+" "+type);
     }
 
     /** Preserve the bootstrap administrator; retire duplicate privileges without deleting audit identities. */

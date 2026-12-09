@@ -58,4 +58,13 @@ class RulesTest {
         assertEquals("Bootstrap-Test-123!",result.get(1).get("password").asText());
         String saved=java.nio.file.Files.readString(runtime.resolve("demo-accounts.json"));settings.reconcileDemoAdministrator("admin");assertEquals(saved,java.nio.file.Files.readString(runtime.resolve("demo-accounts.json")));
     }
+    @Test void prepaymentUsesTwentyPercentAndExactTwentyFourHourBoundary() {
+        assertEquals(new BigDecimal("24.00"),SimulatedPaymentService.deposit(new BigDecimal("120.00")));
+        assertEquals(new BigDecimal("0.01"),SimulatedPaymentService.deposit(new BigDecimal("0.03")));
+        assertEquals(new BigDecimal("0.00"),SimulatedPaymentService.deposit(new BigDecimal("0.01")));
+        var start=java.time.LocalDateTime.of(2027,1,10,9,0);
+        assertTrue(SimulatedPaymentService.earlyCancellation(start,start.minusHours(24)));
+        assertTrue(SimulatedPaymentService.earlyCancellation(start,start.minusHours(24).minusSeconds(1)));
+        assertFalse(SimulatedPaymentService.earlyCancellation(start,start.minusHours(24).plusSeconds(1)));
+    }
 }

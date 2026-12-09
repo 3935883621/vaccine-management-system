@@ -33,3 +33,4 @@ jwt:
 # 单机构配置及身份密钥持久化目录（相对 backend 工作目录）
 single:
   runtime-dir: ${VACCINE_RUNTIME_DIR:../.runtime}
+  demo-clock-enabled: ${VACCINE_DEMO_CLOCK_ENABLED:true}

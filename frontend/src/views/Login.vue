@@ -5,6 +5,8 @@ import { ElMessage } from 'element-plus'
 import http from '../api/http'
 import { useAuthStore } from '../stores/auth'
 import { roleHome } from '../router'
+import { useDemoClockStore, businessMillis } from '../stores/demoClock'
+const clock = useDemoClockStore()
 const router = useRouter(), auth = useAuthStore(), registering = ref(false), busy = ref(false), formRef = ref()
 const form = reactive({ username: '', password: '', name: '', phone: '', birth_date: '', document_type: 'ID_CARD', document_no: '' })
 const demoAccounts = ref([]), expanded = ref(false), demoBusy = ref('')
@@ -41,7 +43,7 @@ async function submit() {
         <template v-if="registering">
           <el-form-item label="本人姓名" prop="name" :rules="[{ required: true, message: '请输入姓名' }]"><el-input v-model="form.name" maxlength="80" /></el-form-item>
           <el-form-item label="联系电话" prop="phone" :rules="[{ required: true, message: '请输入联系电话' }]"><el-input v-model="form.phone" maxlength="30" /></el-form-item>
-          <el-form-item label="出生日期" prop="birth_date" :rules="[{ required: true, message: '请选择出生日期' }]"><el-date-picker v-model="form.birth_date" value-format="YYYY-MM-DD" :disabled-date="d => d > new Date()" /></el-form-item>
+          <el-form-item label="出生日期" prop="birth_date" :rules="[{ required: true, message: '请选择出生日期' }]"><el-date-picker v-model="form.birth_date" value-format="YYYY-MM-DD" :disabled-date="d => businessMillis(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T00:00:00`) > clock.nowMillis" /></el-form-item>
           <el-form-item label="证件类型"><el-select v-model="form.document_type"><el-option label="居民身份证" value="ID_CARD" /><el-option label="护照" value="PASSPORT" /><el-option label="其他证件" value="OTHER" /></el-select></el-form-item>
           <el-form-item label="证件号码" prop="document_no" :rules="[{ required: true, message: '请输入本人证件号码' }]"><el-input v-model="form.document_no" maxlength="80" /></el-form-item>
         </template>

@@ -15,7 +15,7 @@ function demoLogin() {
   const readAccounts = () => {
     try { return JSON.parse(readFileSync(accountsPath, 'utf-8').replace(/^\uFEFF/, '')) } catch { return [] }
   }
-  const labels = { SUPER_ADMIN: '超级管理员', SCHEDULER: '排班人员', PURCHASER: '采购人员', RESIDENT: '居民' }
+  const labels = { SUPER_ADMIN: '超级管理员', SCHEDULER: '排班人员', PURCHASER: '采购人员', STAFF_MANAGER: '护士信息管理员', NURSE: '接种护士', RESIDENT: '居民' }
   const selectedAccounts = () => Object.keys(labels).flatMap(role => {
     const account = readAccounts().find(item => item.role === role)
     return account ? [{ ...account, label: labels[role] }] : []

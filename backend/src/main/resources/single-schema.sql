@@ -16,7 +16,9 @@ CREATE TABLE IF NOT EXISTS resident (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS staff (
  staff_id BIGINT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(80) NOT NULL,
- qualification_ref VARCHAR(500) NOT NULL, training_ref VARCHAR(500) NOT NULL, enabled TINYINT NOT NULL DEFAULT 1
+ qualification_ref VARCHAR(500) NOT NULL, training_ref VARCHAR(500) NOT NULL, enabled TINYINT NOT NULL DEFAULT 1,
+ user_id BIGINT UNIQUE, phone VARCHAR(30),
+ FOREIGN KEY(user_id) REFERENCES user_account(user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS vaccine (
  vaccine_id BIGINT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(100) NOT NULL,
@@ -75,7 +77,7 @@ CREATE TABLE IF NOT EXISTS charge_order (
  payment_policy VARCHAR(40) NOT NULL DEFAULT 'LEGACY_ONSITE', prepayment_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
  policy_snapshot VARCHAR(500), retained_amount DECIMAL(14,2) NOT NULL DEFAULT 0, retained_reason VARCHAR(30),
  settled_at DATETIME, final_receivable DECIMAL(14,2),
- created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME NOT NULL,
  FOREIGN KEY(appointment_id) REFERENCES appointment(appointment_id),
  FOREIGN KEY(created_by) REFERENCES user_account(user_id), FOREIGN KEY(updated_by) REFERENCES user_account(user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -83,6 +85,7 @@ CREATE TABLE IF NOT EXISTS vaccination_record (
  record_id BIGINT PRIMARY KEY AUTO_INCREMENT, appointment_id BIGINT NOT NULL UNIQUE,
  staff_id BIGINT NOT NULL, batch_id BIGINT NOT NULL, charge_id BIGINT NOT NULL UNIQUE,
  actual_time DATETIME NOT NULL, doses INT NOT NULL DEFAULT 1, trace_code VARCHAR(200) NOT NULL,
+ vaccination_site VARCHAR(100), administration_route VARCHAR(100), dose_description VARCHAR(100), vaccination_notes VARCHAR(500),
  observation_start DATETIME, observation_end DATETIME, observation_result VARCHAR(500), abnormal_ref VARCHAR(500),
  operator_id BIGINT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(appointment_id) REFERENCES appointment(appointment_id), FOREIGN KEY(staff_id) REFERENCES staff(staff_id),

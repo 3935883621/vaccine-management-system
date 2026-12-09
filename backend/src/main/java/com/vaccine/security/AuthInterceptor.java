@@ -30,6 +30,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
+        UserContext.clear();
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             return true;
         }
@@ -53,7 +54,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         try {
             userId = Long.valueOf(claims.getSubject());
             role = Role.valueOf(claims.get("role", String.class));
-            if (!java.util.Set.of(Role.RESIDENT, Role.SCHEDULER, Role.PURCHASER, Role.SUPER_ADMIN).contains(role))
+            if (!java.util.Set.of(Role.RESIDENT, Role.SCHEDULER, Role.PURCHASER, Role.STAFF_MANAGER, Role.NURSE, Role.SUPER_ADMIN).contains(role))
                 return reject(response, 401, "请重新登录");
             var accounts = jdbc.queryForList("SELECT role,enabled,token_version FROM user_account WHERE user_id=?", userId);
             if (accounts.isEmpty() || ((Number)accounts.getFirst().get("enabled")).intValue()!=1
@@ -81,6 +82,7 @@ public class AuthInterceptor implements HandlerInterceptor {
                 }
             }
             if (!allowed) {
+                UserContext.clear();
                 return reject(response, 403, "无权限访问该接口");
             }
         }

@@ -32,6 +32,16 @@ public class SingleSchema implements ApplicationRunner {
         column("charge_order","settled_at","DATETIME");
         column("charge_order","final_receivable","DECIMAL(14,2)");
         column("money_transaction","simulated","TINYINT NOT NULL DEFAULT 0");
+        column("staff","user_id","BIGINT UNIQUE");
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name='staff' AND column_name='user_id' AND referenced_table_name='user_account'",Long.class)==0)
+            jdbc.execute("ALTER TABLE staff ADD CONSTRAINT fk_staff_user FOREIGN KEY(user_id) REFERENCES user_account(user_id)");
+        column("staff","phone","VARCHAR(30)");
+        column("vaccination_record","vaccination_site","VARCHAR(100)");
+        column("vaccination_record","administration_route","VARCHAR(100)");
+        column("vaccination_record","dose_description","VARCHAR(100)");
+        column("vaccination_record","vaccination_notes","VARCHAR(500)");
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='charge_order' AND column_name='created_at' AND data_type='timestamp'",Long.class)>0)
+            jdbc.execute("ALTER TABLE charge_order MODIFY COLUMN created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP");
         if(jdbc.queryForObject("SELECT COUNT(*) FROM user_account WHERE role='SUPER_ADMIN'",Long.class)==0) {
             String password=System.getenv("VACCINE_BOOTSTRAP_PASSWORD");
             if(password==null||password.isBlank()) password=UUID.randomUUID().toString();

@@ -33,6 +33,9 @@ public class ClinicController {
     @PutMapping("/vaccines/{id}/enabled") public Result<?> vaccineEnabled(@PathVariable long id,@RequestBody Map<String,Object> m) {service.resourceEnabled("vaccine",id,m);return Result.ok();}
     @GetMapping("/staff") public Result<?> staff() {return Result.ok(service.staff());}
     @PostMapping("/staff") public Result<?> staff(@RequestBody Map<String,Object> m) {return Result.ok(service.staff(m));}
+    @PutMapping("/staff/{id}") public Result<?> staffUpdate(@PathVariable long id,@RequestBody Map<String,Object> m) {service.staffUpdate(id,m);return Result.ok();}
+    @PostMapping("/staff/{id}/account") public Result<?> nurseAccount(@PathVariable long id,@RequestBody Map<String,Object> m) {return Result.ok(service.nurseAccount(id,m));}
+    @GetMapping("/nurse-profile") public Result<?> nurseProfile() {return Result.ok(service.nurseProfile());}
     @PutMapping("/staff/{id}/enabled") public Result<?> staffEnabled(@PathVariable long id,@RequestBody Map<String,Object> m) {service.resourceEnabled("staff",id,m);return Result.ok();}
     @GetMapping("/batches") public Result<?> batches() {return Result.ok(service.batches());}
     @PutMapping("/batches/{id}/price") public Result<?> price(@PathVariable long id,@RequestBody Map<String,Object> m) {service.price(id,m);return Result.ok();}

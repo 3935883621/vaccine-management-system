@@ -12,7 +12,6 @@ public class SingleConfiguration implements WebMvcConfigurer {
     private final AuthInterceptor auth;
     @Bean public BCryptPasswordEncoder passwordEncoder() {return new BCryptPasswordEncoder();}
     @Override public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(auth).addPathPatterns("/api/**").excludePathPatterns("/api/auth/login","/api/auth/register","/api/ping");
+        registry.addInterceptor(auth).addPathPatterns("/api/**").excludePathPatterns("/api/auth/login","/api/auth/register","/api/ping","/api/demo-clock");
     }
-    @Bean public java.time.Clock businessClock() {return java.time.Clock.system(Rules.ZONE);}
 }

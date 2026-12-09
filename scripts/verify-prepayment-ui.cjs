@@ -37,7 +37,10 @@ const local = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000
     scheduler = await shortcut('SCHEDULER')
     const tag = Date.now().toString(), now = new Date()
     const vaccine = await api('POST', 'vaccines', { name: '虚构模拟预付验证-' + tag, specification: '虚构演示，1剂/支' }, admin)
-    const staff = await api('POST', 'staff', { name: '虚构支付验证人员-' + tag, qualification_ref: '虚构资格核验', training_ref: '虚构培训核验' }, admin)
+    const managerUsername = 'ui_manager_' + tag, managerPassword = 'UI-' + crypto.randomUUID() + '!'
+    await api('POST', 'accounts', { username: managerUsername, password: managerPassword, display_name: '虚构护士管理验证', role: 'STAFF_MANAGER' }, admin)
+    const manager = (await api('POST', 'auth/login', { username: managerUsername, password: managerPassword })).token
+    const staff = await api('POST', 'staff', { name: '虚构支付验证护士-' + tag, qualification_ref: '虚构资格核验', training_ref: '虚构培训核验', username: 'ui_nurse_' + tag, password: 'UI-' + crypto.randomUUID() + '!', phone: '13800000000' }, manager)
     const receipt = await api('POST', 'receipts', { vaccine_id: vaccine.vaccine_id, manufacturer: '虚构UI生产企业', license_holder: '虚构UI许可持有人', batch_no: 'UI-PREPAY-' + tag, expiry_date: local(new Date(now.getFullYear() + 1, now.getMonth(), now.getDate())).slice(0, 10), service_category: 'NON_PROGRAM', mode: 'PURCHASE', quantity: 10, packaging: '虚构10支×1剂', unit_price: '100.0000', other_amount: '0.00', voucher_line: 'UI-PREPAY-RECEIPT-' + tag, source_cdc: '虚构供货来源', distributor: '虚构配送', acceptance_ref: '虚构验收', temperature_ref: '虚构温度', settlement_ref: '虚构结算单', received_at: local(new Date(now.getTime() - 60000)) }, purchaser)
     await api('PUT', `batches/${receipt.batch_id}/price`, { vaccine_fee: '100.00', service_fee: '20.00', price_region: '虚构验证地区', price_basis: '仅供模拟支付UI验证，不是实际收费标准', price_valid_from: local(now).slice(0, 10), price_valid_to: local(new Date(now.getTime() + 90 * 86400000)).slice(0, 10) }, admin)
     const existing = await api('GET', 'shifts', undefined, scheduler)

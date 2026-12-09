@@ -123,7 +123,7 @@ function Wait-Port([int]$port, [string]$name, [System.Diagnostics.Process]$launc
             if ($name -eq 'backend') {
                 try {
                     $health = Invoke-RestMethod "http://localhost:$port/api/ping" -TimeoutSec 2
-                    if ($health.status -ne 'ok' -or $health.service -ne 'vaccine-backend') { continue }
+                    if ($health.code -ne 200 -or $health.data.version -ne '1.3' -or $health.data.mode -ne 'single-institution') { continue }
                 } catch { continue }
             }
             $pids = Get-PortPids $port

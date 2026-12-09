@@ -1,169 +1,68 @@
-<template>
-  <div class="login-page">
-    <div class="login-shell">
-    <section class="login-intro">
-      <div class="login-brand"><span class="brand-icon"><AppIcon /></span>疫苗管理系统</div>
-      <div class="intro-content"><span class="intro-label">接种服务与协同管理平台</span><h1>接种有安排，<br />管理有条理。</h1><p>连接居民、接种机构与生产商，<br />让预约、库存与批次信息清晰可循。</p>
-      <div class="service-list"><div><AppIcon name="appointments" /><span><strong>便捷预约</strong><small>查询疫苗，选择机构与接种班次</small></span></div><div><AppIcon name="supplies" /><span><strong>有序管理</strong><small>协同排班、供货入库与库存预警</small></span></div><div><AppIcon name="records" /><span><strong>全程可溯</strong><small>关联生产批次、供货与接种记录</small></span></div></div></div>
-      <span class="intro-footer">疫苗预约 · 库存管理 · 批次追溯</span>
-    </section>
-    <section class="login-card">
-      <span class="login-eyebrow">欢迎使用</span><h2 class="title">登录工作台</h2>
-      <p class="subtitle">选择您的角色，使用对应账号登录。</p>
-      <el-form :model="form" label-position="top" @keyup.enter="onLogin" size="large">
-        <el-form-item label="角色">
-          <el-select v-model="form.role" placeholder="请选择登录角色" style="width: 100%">
-            <el-option v-for="(t, r) in roleTexts" :key="r" :label="t" :value="r" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="用户名">
-          <el-input v-model="form.username" placeholder="请输入用户名" autocomplete="username" />
-        </el-form-item>
-        <el-form-item label="密码">
-          <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" autocomplete="current-password" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" style="width: 100%" :loading="loading" @click="onLogin">
-            登录
-          </el-button>
-        </el-form-item>
-        <el-form-item v-if="form.role === 'USER'">
-          <el-button link type="primary" @click="regVisible = true">没有账号？居民注册</el-button>
-        </el-form-item>
-      </el-form>
-    </section>
-    </div>
-
-    <!-- 居民注册 -->
-    <el-dialog v-model="regVisible" title="居民注册" width="480px">
-      <el-form :model="regForm" label-width="90px">
-        <el-form-item label="用户名" required><el-input v-model="regForm.username" /></el-form-item>
-        <el-form-item label="密码" required><el-input v-model="regForm.password" type="password" show-password /></el-form-item>
-        <el-form-item label="姓名" required><el-input v-model="regForm.realName" /></el-form-item>
-        <el-form-item label="身份证号" required><el-input v-model="regForm.idCard" /></el-form-item>
-        <el-form-item label="手机号" required><el-input v-model="regForm.phone" /></el-form-item>
-        <el-form-item label="性别">
-          <el-radio-group v-model="regForm.gender">
-            <el-radio :value="1">男</el-radio>
-            <el-radio :value="2">女</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="出生日期">
-          <el-date-picker v-model="regForm.birthDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="regVisible = false">取消</el-button>
-        <el-button type="primary" :loading="regLoading" @click="onRegister">注册</el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http from '../api/http'
 import { useAuthStore } from '../stores/auth'
 import { roleHome } from '../router'
-import AppIcon from '../components/AppIcon.vue'
-
-const auth = useAuthStore()
-const router = useRouter()
-const route = useRoute()
-
-const roleTexts = {
-  USER: '居民',
-  INSTITUTION_ADMIN: '机构管理员',
-  MANUFACTURER: '生产商',
-  SUPER_ADMIN: '超级管理员',
-}
-
-const form = reactive({ role: 'USER', username: '', password: '' })
-const loading = ref(false)
-
-async function onLogin() {
-  if (!form.role || !form.username || !form.password) {
-    ElMessage.warning('请填写完整的登录信息')
-    return
-  }
-  loading.value = true
-  try {
-    const res = await http.post('/api/auth/login', {
-      username: form.username,
-      password: form.password,
-      role: form.role,
-    })
-    auth.setLogin(res.data)
-    ElMessage.success(`欢迎，${res.data.realName || res.data.username}`)
-    router.replace(route.query.redirect || roleHome[auth.role] || '/')
-  } finally {
-    loading.value = false
-  }
-}
-
-// ---------------- 居民注册 ----------------
-const regVisible = ref(false)
-const regLoading = ref(false)
-const regForm = reactive({
-  username: '',
-  password: '',
-  realName: '',
-  idCard: '',
-  phone: '',
-  gender: 1,
-  birthDate: '',
+const router = useRouter(), auth = useAuthStore(), registering = ref(false), busy = ref(false), formRef = ref()
+const form = reactive({ username: '', password: '', name: '', phone: '', birth_date: '', document_type: 'ID_CARD', document_no: '' })
+const demoAccounts = ref([]), expanded = ref(false), demoBusy = ref('')
+onMounted(async () => {
+  if (!import.meta.env.DEV) return
+  try { demoAccounts.value = (await http.get('/__demo/accounts')).data || [] } catch { /* Optional local demo accounts. */ }
 })
-
-async function onRegister() {
-  if (!regForm.username || !regForm.password || !regForm.realName || !regForm.idCard || !regForm.phone) {
-    ElMessage.warning('请填写完整信息（用户名/密码/姓名/身份证/手机号）')
-    return
-  }
-  regLoading.value = true
+async function demoLogin(account) {
+  if (busy.value || demoBusy.value) return
+  demoBusy.value = account.username
   try {
-    await http.post('/api/auth/register', { ...regForm })
-    ElMessage.success('注册成功，请登录')
-    regVisible.value = false
-    form.username = regForm.username
-    form.password = regForm.password
-  } finally {
-    regLoading.value = false
-  }
+    const { data } = await http.post('/__demo/login', { username: account.username })
+    auth.setLogin(data)
+    await router.push(roleHome[data.role])
+  } finally { demoBusy.value = '' }
+}
+async function submit() {
+  if (busy.value || demoBusy.value) return
+  if (!await formRef.value.validate().catch(() => false)) return
+  busy.value = true
+  try {
+    if (registering.value) { await http.post('/api/auth/register', form); ElMessage.success('注册成功，请登录'); registering.value = false }
+    else { const { data } = await http.post('/api/auth/login', form); auth.setLogin(data); router.push(roleHome[data.role]) }
+  } finally { busy.value = false }
 }
 </script>
-
+<template>
+  <main class="single-login">
+    <section class="login-intro"><span class="eyebrow">VACCINATION CARE</span><h1>预约有序<br>服务安心</h1><p>单机构疫苗预约、排班与库存管理</p><div class="intro-note">查看接种班次，了解费用构成，随时查询本人预约与接种结果。</div></section>
+    <section class="login-panel"><h2>{{ registering ? '创建居民账号' : '欢迎登录' }}</h2><p class="muted">{{ registering ? '仅限本人注册与预约' : '使用机构分配的账号或居民账号登录' }}</p>
+      <el-form ref="formRef" :model="form" label-position="top" @submit.prevent="submit">
+        <el-form-item label="账号" prop="username" :rules="[{ required: true, message: '请输入账号' }]"><el-input v-model="form.username" maxlength="50" autocomplete="username" /></el-form-item>
+        <el-form-item label="密码" prop="password" :rules="[{ required: true, min: registering ? 10 : 1, message: '请输入密码，注册时至少10位' }]"><el-input v-model="form.password" type="password" show-password autocomplete="current-password" maxlength="72" /></el-form-item>
+        <template v-if="registering">
+          <el-form-item label="本人姓名" prop="name" :rules="[{ required: true, message: '请输入姓名' }]"><el-input v-model="form.name" maxlength="80" /></el-form-item>
+          <el-form-item label="联系电话" prop="phone" :rules="[{ required: true, message: '请输入联系电话' }]"><el-input v-model="form.phone" maxlength="30" /></el-form-item>
+          <el-form-item label="出生日期" prop="birth_date" :rules="[{ required: true, message: '请选择出生日期' }]"><el-date-picker v-model="form.birth_date" value-format="YYYY-MM-DD" :disabled-date="d => d > new Date()" /></el-form-item>
+          <el-form-item label="证件类型"><el-select v-model="form.document_type"><el-option label="居民身份证" value="ID_CARD" /><el-option label="护照" value="PASSPORT" /><el-option label="其他证件" value="OTHER" /></el-select></el-form-item>
+          <el-form-item label="证件号码" prop="document_no" :rules="[{ required: true, message: '请输入本人证件号码' }]"><el-input v-model="form.document_no" maxlength="80" /></el-form-item>
+        </template>
+        <el-button class="login-submit" type="primary" native-type="submit" :loading="busy" :disabled="!!demoBusy">{{ registering ? '注册居民账号' : '登录' }}</el-button>
+        <el-button link @click="registering = !registering">{{ registering ? '已有账号，返回登录' : '居民首次使用？注册账号' }}</el-button>
+      </el-form>
+      <section v-if="!registering && demoAccounts.length" class="demo-login" aria-label="测试账号快捷登录">
+        <button class="demo-toggle" type="button" :aria-expanded="expanded" aria-controls="demo-account-buttons" @click="expanded = !expanded">
+          <span>测试账号快捷登录</span><span class="demo-toggle-hint">{{ expanded ? '收起 −' : '展开 ＋' }}</span>
+        </button>
+        <div v-show="expanded" id="demo-account-buttons" class="demo-content">
+          <p>选择角色，直接进入测试账号。</p>
+          <div class="demo-buttons"><el-button v-for="account in demoAccounts" :key="account.username" plain :loading="demoBusy === account.username" :disabled="busy || (!!demoBusy && demoBusy !== account.username)" @click="demoLogin(account)">{{ account.label }}</el-button></div>
+        </div>
+      </section>
+    </section>
+  </main>
+</template>
 <style scoped>
-.login-page {
-  min-height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f2f6f5;
-  padding: 40px 24px;
-}
-.login-shell { width: 980px; max-width: 100%; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #e1e9e6; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 16px 64px #294f4010; }
-.login-intro { background: #eaf2ee; padding: 36px 40px; display: flex; flex-direction: column; color: #28584d; }
-.login-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
-.brand-icon { width: 33px; height: 33px; display: grid; place-items: center; color: white; background: #16776b; border-radius: 9px; }
-.brand-icon svg { width: 21px; height: 21px; }
-.intro-content { padding: 56px 0 42px; }
-.intro-label { font-size: 11px; letter-spacing: 2px; color: #708e83; }
-.intro-content h1 { font-size: 36px; line-height: 1.5; font-weight: 600; margin: 15px 0; letter-spacing: 1px; }
-.intro-content > p { font-size: 13px; line-height: 1.9; color: #6e877e; }
-.service-list { margin-top: 36px; display: grid; gap: 22px; }
-.service-list > div { display: flex; gap: 14px; align-items: center; }
-.service-list svg { width: 22px; height: 22px; color: #609282; }
-.service-list strong { display: block; font-size: 13px; font-weight: 500; }
-.service-list small { display: block; font-size: 11px; color: #7c9289; margin-top: 5px; }
-.intro-footer { font-size: 11px; color: #8ba096; margin-top: auto; }
-.login-card { padding: 60px 48px 40px; min-width: 0; }
-.login-eyebrow { font-size: 12px; color: #82928b; }
-.title { font-size: 26px; font-weight: 600; margin-top: 8px; }
-.subtitle { color: #85928d; font-size: 13px; margin: 12px 0 30px; line-height: 1.7; }
-.login-card :deep(.el-form-item) { margin-bottom: 20px; }
-.login-card :deep(.el-form-item__label) { color: #56665f; font-size: 13px; padding-bottom: 6px; }
-@media (max-width: 800px) { .login-shell { max-width: 480px; grid-template-columns: 1fr; } .login-intro { padding: 24px 32px; } .intro-content, .intro-footer { display: none; } .login-card { padding: 32px; } }
-@media (max-width: 420px) { .login-page { padding: 20px 16px; } .login-card { padding: 26px 24px; } }
+.single-login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:#f6f8f7}.login-intro{padding:12vh 10%;background:#143f39;color:#fff;display:flex;flex-direction:column;justify-content:center}.eyebrow{letter-spacing:.2em;color:#b4d6be;font-size:12px}h1{font-size:clamp(44px,5vw,76px);line-height:1.3;margin:28px 0}h2{font-size:28px;margin-bottom:12px}.login-intro p{font-size:18px;color:#d0e1d8}.intro-note{margin-top:65px;line-height:1.9;max-width:330px;color:#b5cbc3}.login-panel{padding:7vh 14%;align-self:center;max-height:100vh;overflow:auto}.muted{color:#73818a;margin-bottom:26px}.login-submit{width:100%;margin:8px 0 16px}.el-date-editor{width:100%}@media(max-width:760px){.single-login{display:block}.login-intro{padding:30px}.login-intro h1{font-size:34px;margin:12px 0}.intro-note{display:none}.login-panel{padding:30px}}
+</style>
+<style scoped>
+.demo-login{margin-top:26px;border-top:1px solid #dce5df;padding-top:18px}.demo-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 0;border:0;background:none;color:#426457;cursor:pointer;text-align:left;font-size:13px}.demo-toggle-hint{font-size:12px;color:#7b8d84}.demo-content p{color:#7b8d84;font-size:12px;margin:12px 0 14px;line-height:1.7}.demo-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.demo-buttons .el-button{margin:0;min-height:40px}
 </style>

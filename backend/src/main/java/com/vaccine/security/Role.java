@@ -5,9 +5,10 @@ package com.vaccine.security;
  */
 public enum Role {
 
-    USER("居民"),
-    INSTITUTION_ADMIN("机构管理员"),
-    MANUFACTURER("生产商"),
+    RESIDENT("居民"),
+    SCHEDULER("机构排班人员"),
+    PURCHASER("机构采购人员"),
+
     SUPER_ADMIN("超级管理员");
 
     private final String label;

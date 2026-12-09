@@ -1,19 +1,16 @@
 package com.vaccine;
 
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 疫苗管理系统后端入口
  */
-@EnableScheduling
-@MapperScan("com.vaccine.mapper")
-@SpringBootApplication
+// The legacy sources remain for historical reference, but are never registered.
+@SpringBootApplication(scanBasePackages = {"com.vaccine.single", "com.vaccine.common", "com.vaccine.security"})
 public class VaccineApplication {
 
     public static void main(String[] args) {
@@ -21,7 +18,7 @@ public class VaccineApplication {
     }
 
     /**
-     * 启动时校验数据源连接（第 0 步验收：后端成功连上 vaccine_db）
+     * 启动时校验数据源连接（第 0 步验收：后端成功连上独立单机构数据库）
      */
     @Bean
     public CommandLineRunner datasourceCheck(JdbcTemplate jdbcTemplate) {

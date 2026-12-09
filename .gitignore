@@ -11,3 +11,4 @@ dist/
 # 日志
 *.log
 .logs/
+.runtime/

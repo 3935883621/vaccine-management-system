@@ -1,0 +1,126 @@
+CREATE TABLE IF NOT EXISTS workflow_mutex (id INT PRIMARY KEY);
+INSERT IGNORE INTO workflow_mutex VALUES (1);
+CREATE TABLE IF NOT EXISTS workflow_version (version INT PRIMARY KEY, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS recipient (
+ id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT, self_user_id BIGINT UNSIGNED UNIQUE,
+ name VARCHAR(50) NOT NULL, document_type VARCHAR(20) NOT NULL, document_no VARCHAR(50) NULL,
+ birth_date DATE NULL, gender TINYINT NOT NULL DEFAULT 1,
+ UNIQUE KEY uk_recipient_document(document_type,document_no)
+);
+CREATE TABLE IF NOT EXISTS recipient_link (
+ id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT, recipient_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL, relation VARCHAR(30) NOT NULL, status VARCHAR(20) NOT NULL,
+ evidence VARCHAR(500), reviewed_by BIGINT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uk_link(recipient_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS workflow_request (
+ id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT, kind VARCHAR(30) NOT NULL,
+ institution_id BIGINT, manufacturer_id BIGINT, target_id BIGINT,
+ submitted_by BIGINT NOT NULL, submitted_role VARCHAR(30) NOT NULL,
+ payload JSON NOT NULL, reason VARCHAR(500) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'PENDING', reviewed_by BIGINT, review_note VARCHAR(500),
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, reviewed_at DATETIME NULL
+);
+CREATE TABLE IF NOT EXISTS vaccination_record (
+ id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT, appointment_id BIGINT UNSIGNED NOT NULL UNIQUE,
+ recipient_id BIGINT UNSIGNED NOT NULL, vaccine_id BIGINT UNSIGNED NOT NULL, institution_id BIGINT UNSIGNED NOT NULL,
+ stock_id BIGINT UNSIGNED NOT NULL, dose_number INT NOT NULL,
+ actual_nurse_id BIGINT NULL, nurse_name VARCHAR(50), vaccine_name VARCHAR(100), institution_name VARCHAR(100),
+ batch_no VARCHAR(50), expiry_date DATE, doses_required INT,
+ actual_time DATETIME NOT NULL, recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ recorded_by BIGINT, source VARCHAR(30) NOT NULL, valid TINYINT NOT NULL DEFAULT 1, program_id BIGINT,
+ KEY idx_record_course(recipient_id,vaccine_id,valid)
+);
+CREATE TABLE IF NOT EXISTS vaccination_revision (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, record_id BIGINT NOT NULL, request_id BIGINT NOT NULL UNIQUE,
+ before_value JSON NOT NULL, after_value JSON NOT NULL, reason VARCHAR(500) NOT NULL,
+ actor_id BIGINT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS stock_event (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, stock_id BIGINT NOT NULL, institution_id BIGINT NOT NULL,
+ event_type VARCHAR(40) NOT NULL, before_quantity INT NOT NULL, after_quantity INT NOT NULL,
+ before_locked INT NOT NULL, after_locked INT NOT NULL, physical_delta INT NOT NULL,
+ actor_id BIGINT, actor_role VARCHAR(30), reason VARCHAR(500), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_stock_event(stock_id,id)
+);
+CREATE TABLE IF NOT EXISTS supply_event (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, supply_id BIGINT NOT NULL, kind VARCHAR(30) NOT NULL,
+ quantity INT NOT NULL, reason VARCHAR(500) NOT NULL, actor_id BIGINT NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS vaccine_revision (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, vaccine_id BIGINT NOT NULL, snapshot JSON NOT NULL,
+ actor_id BIGINT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS immunization_program (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, vaccine_id BIGINT NOT NULL, version VARCHAR(50) NOT NULL,
+ source VARCHAR(500) NOT NULL, demonstration TINYINT NOT NULL DEFAULT 0,
+ active TINYINT NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uk_program(vaccine_id,version)
+);
+CREATE TABLE IF NOT EXISTS program_dose (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, program_id BIGINT NOT NULL, dose_number INT NOT NULL,
+ min_age_months INT NOT NULL, max_age_months INT NULL, min_interval_days INT NOT NULL,
+ UNIQUE KEY uk_program_dose(program_id,dose_number)
+);
+CREATE TABLE IF NOT EXISTS recipient_course (
+ recipient_id BIGINT NOT NULL, vaccine_id BIGINT NOT NULL, program_id BIGINT NOT NULL,
+ PRIMARY KEY(recipient_id,vaccine_id)
+);
+CREATE TABLE IF NOT EXISTS observation_record (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, record_id BIGINT NOT NULL UNIQUE, institution_id BIGINT NOT NULL,
+ started_at DATETIME NOT NULL, expected_end DATETIME NOT NULL, left_at DATETIME,
+ outcome VARCHAR(500), status VARCHAR(20) NOT NULL DEFAULT 'OBSERVING', actor_id BIGINT
+);
+CREATE TABLE IF NOT EXISTS adverse_event (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, record_id BIGINT NOT NULL, institution_id BIGINT NOT NULL,
+ occurred_at DATETIME NOT NULL, description VARCHAR(500) NOT NULL,
+ treatment VARCHAR(500), referral VARCHAR(500), status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+ actor_id BIGINT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS stock_transfer (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, source_stock_id BIGINT NOT NULL, from_institution BIGINT NOT NULL,
+ to_institution BIGINT NOT NULL, quantity INT NOT NULL, received_quantity INT NOT NULL DEFAULT 0,
+ returned_quantity INT NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+ reason VARCHAR(500) NOT NULL, submitted_by BIGINT NOT NULL, reviewed_by BIGINT,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS recall_order (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, batch_id BIGINT NOT NULL, reason VARCHAR(500) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', actor_id BIGINT NOT NULL, conclusion VARCHAR(500),
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS transfer_unit (
+ transfer_id BIGINT NOT NULL, unit_id BIGINT NOT NULL, PRIMARY KEY(transfer_id,unit_id)
+);
+CREATE TABLE IF NOT EXISTS supply_return (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, supply_id BIGINT NOT NULL, stock_id BIGINT NULL,
+ quantity INT NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'RETURNING', reason VARCHAR(500) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS supply_return_unit (
+ return_id BIGINT NOT NULL,unit_id BIGINT NOT NULL,PRIMARY KEY(return_id,unit_id)
+);
+CREATE TABLE IF NOT EXISTS recall_action (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, recall_id BIGINT NOT NULL, institution_id BIGINT NOT NULL,
+ note VARCHAR(500) NOT NULL, actor_id BIGINT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS vaccine_unit (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, code VARCHAR(128) NOT NULL UNIQUE,
+ stock_id BIGINT NOT NULL, batch_id BIGINT NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE',
+ record_id BIGINT UNIQUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS unit_event (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, unit_id BIGINT NOT NULL, kind VARCHAR(30) NOT NULL,
+ from_stock BIGINT, to_stock BIGINT, actor_id BIGINT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS workflow_notice (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, event_key VARCHAR(150) NOT NULL,
+ recipient_id BIGINT NULL, user_id BIGINT NULL, title VARCHAR(150) NOT NULL,
+ content VARCHAR(500) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uk_notice(event_key)
+);
+CREATE TABLE IF NOT EXISTS notice_read (
+ notice_id BIGINT NOT NULL, user_id BIGINT NOT NULL, read_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(notice_id,user_id)
+);

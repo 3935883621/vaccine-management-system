@@ -25,6 +25,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
@@ -47,8 +48,22 @@ public class AuthInterceptor implements HandlerInterceptor {
         } catch (JwtException | IllegalArgumentException e) {
             return reject(response, 401, "未登录或登录已失效");
         }
-        Long userId = Long.valueOf(claims.getSubject());
-        Role role = Role.valueOf(claims.get("role", String.class));
+        Long userId;
+        Role role;
+        try {
+            userId = Long.valueOf(claims.getSubject());
+            role = Role.valueOf(claims.get("role", String.class));
+            if (!java.util.Set.of(Role.RESIDENT, Role.SCHEDULER, Role.PURCHASER, Role.SUPER_ADMIN).contains(role))
+                return reject(response, 401, "请重新登录");
+            var accounts = jdbc.queryForList("SELECT role,enabled,token_version FROM user_account WHERE user_id=?", userId);
+            if (accounts.isEmpty() || ((Number)accounts.getFirst().get("enabled")).intValue()!=1
+                    || !role.name().equals(accounts.getFirst().get("role"))
+                    || !(claims.get("version") instanceof Number version)
+                    || version.longValue()!=((Number)accounts.getFirst().get("token_version")).longValue())
+                return reject(response, 401, "账号已停用或权限已变更");
+        } catch (IllegalArgumentException e) {
+            return reject(response, 401, "请重新登录");
+        }
         UserContext.set(new UserContext.LoginPrincipal(userId, role));
 
         // 2. 授权：校验 @RequireRole（方法级优先于类级）

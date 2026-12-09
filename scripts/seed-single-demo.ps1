@@ -45,8 +45,8 @@ for($i=1;$i -le 5;$i++){
     $username="demo_resident_$suffix$i"
     Invoke-Api POST 'auth/register' @{username=$username;password=$demoPassword;name="虚构演示居民$i";birth_date='2000-01-01';phone='13800000000';document_type='PASSPORT';document_no="DEMO-$suffix-$i"} '' | Out-Null
     $resident=Invoke-Api POST 'auth/login' @{username=$username;password=$demoPassword} ''
-    $appointment=Invoke-Api POST 'appointments' @{shift_id=$shift.shift_id;request_key=[Guid]::NewGuid().ToString()} $resident.token
-    if($i -eq 5){Invoke-Api POST "appointments/$($appointment.appointment_id)/cancel" @{reason='虚构演示本人取消'} $resident.token | Out-Null}
+    $appointment=Invoke-Api POST 'appointments' @{shift_id=$shift.shift_id;request_key=[Guid]::NewGuid().ToString();accept_payment_policy=$true;payment_policy='SIMULATED_20PCT_24H_V1'} $resident.token
+    if($i -eq 5){Invoke-Api POST "appointments/$($appointment.appointment_id)/cancel" @{reason='虚构演示本人取消';expected_retained='0.00'} $resident.token | Out-Null}
     $saved+=@{username=$username;password=$demoPassword;role='RESIDENT'}
 }
 $saved | ConvertTo-Json | Set-Content -LiteralPath $accountsPath -Encoding UTF8

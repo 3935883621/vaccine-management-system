@@ -48,6 +48,9 @@ public class ClinicController {
     @PostMapping("/shifts/{id}/end") public Result<?> end(@PathVariable long id,@RequestBody Map<String,Object> m) {service.close(id,m,false);return Result.ok();}
     @GetMapping("/appointments") public Result<?> appointments() {return Result.ok(service.appointments());}
     @PostMapping("/appointments") public Result<?> book(@RequestBody Map<String,Object> m) {return Result.ok(service.book(m));}
+    @PostMapping("/appointments/{id}/prepay") public Result<?> prepay(@PathVariable long id,@RequestBody Map<String,Object> m) {return Result.ok(service.prepay(id,m));}
+    @PostMapping("/appointments/{id}/simulate-balance") public Result<?> balance(@PathVariable long id,@RequestBody Map<String,Object> m) {return Result.ok(service.simulateBalance(id,m));}
+    @GetMapping("/appointments/{id}/cancellation-quote") public Result<?> quote(@PathVariable long id) {return Result.ok(service.cancellationQuote(id));}
     @PostMapping("/appointments/{id}/cancel") public Result<?> cancel(@PathVariable long id,@RequestBody Map<String,Object> m) {service.cancel(id,m);return Result.ok();}
     @PostMapping("/appointments/{id}/precheck") public Result<?> precheck(@PathVariable long id,@RequestBody Map<String,Object> m) {service.precheck(id,m);return Result.ok();}
     @PostMapping("/appointments/{id}/charge") public Result<?> charge(@PathVariable long id) {return Result.ok(service.charge(id));}

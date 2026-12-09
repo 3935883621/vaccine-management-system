@@ -72,6 +72,9 @@ CREATE TABLE IF NOT EXISTS charge_order (
  vaccine_fee DECIMAL(14,2) NOT NULL, service_fee DECIMAL(14,2) NOT NULL,
  receivable DECIMAL(14,2) NOT NULL, price_basis VARCHAR(500) NOT NULL, status VARCHAR(20) NOT NULL,
  refund_reason VARCHAR(500), created_by BIGINT NOT NULL, updated_by BIGINT NOT NULL,
+ payment_policy VARCHAR(40) NOT NULL DEFAULT 'LEGACY_ONSITE', prepayment_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+ policy_snapshot VARCHAR(500), retained_amount DECIMAL(14,2) NOT NULL DEFAULT 0, retained_reason VARCHAR(30),
+ settled_at DATETIME, final_receivable DECIMAL(14,2),
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME NOT NULL,
  FOREIGN KEY(appointment_id) REFERENCES appointment(appointment_id),
  FOREIGN KEY(created_by) REFERENCES user_account(user_id), FOREIGN KEY(updated_by) REFERENCES user_account(user_id)
@@ -99,6 +102,7 @@ CREATE TABLE IF NOT EXISTS money_transaction (
  voucher VARCHAR(120) NOT NULL, request_key VARCHAR(80) NOT NULL UNIQUE,
  receipt_id BIGINT UNIQUE, charge_id BIGINT, original_money_id BIGINT UNIQUE,
  reason VARCHAR(500), occurred_at DATETIME NOT NULL, actor_id BIGINT NOT NULL,
+ simulated TINYINT NOT NULL DEFAULT 0,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE KEY uk_money_voucher(source_system,voucher), UNIQUE KEY uk_charge_money(charge_id,type),
  FOREIGN KEY(receipt_id) REFERENCES stock_receipt(receipt_id), FOREIGN KEY(charge_id) REFERENCES charge_order(charge_id),

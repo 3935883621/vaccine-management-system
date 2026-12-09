@@ -20,7 +20,15 @@ SELECT 'super_admin_count',COUNT(*) FROM user_account WHERE role='SUPER_ADMIN';
 SELECT 'enabled_super_admin_count',COUNT(*) FROM user_account WHERE role='SUPER_ADMIN' AND enabled=1;
 SELECT 'inventory_mismatches',COUNT(*) FROM vaccine_batch b WHERE b.physical_quantity<>COALESCE((SELECT SUM(CASE WHEN t.type='RECEIPT' THEN t.quantity ELSE -t.quantity END) FROM inventory_transaction t WHERE t.batch_id=b.batch_id),0) OR b.reserved_quantity<0 OR b.reserved_quantity>b.physical_quantity;
 SELECT 'reservation_mismatches',COUNT(*) FROM vaccine_batch b WHERE b.reserved_quantity<>COALESCE((SELECT SUM(s.capacity-(SELECT COUNT(*) FROM appointment a WHERE a.shift_id=s.shift_id AND a.status='COMPLETED')) FROM shift s WHERE s.batch_id=b.batch_id AND s.status='PUBLISHED'),0);
-SELECT 'charge_money_mismatches',COUNT(*) FROM charge_order c WHERE (c.status IN ('PAID','REFUND_PENDING','REFUNDED') AND c.receivable<>COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type='COLLECTION'),0)) OR (c.status='REFUNDED' AND c.receivable<>COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type='REFUND'),0)) OR (c.status='FREE' AND EXISTS(SELECT 1 FROM money_transaction m WHERE m.charge_id=c.charge_id));
+SELECT 'charge_money_mismatches',COUNT(*) FROM (
+ SELECT c.*,COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type IN ('PREPAYMENT','COLLECTION')),0) collected,
+ COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type IN ('PREPAY_REFUND','REFUND')),0) refunded FROM charge_order c
+) q WHERE (q.status IN ('PAID','REFUND_PENDING') AND q.receivable<>q.collected)
+ OR (q.status='REFUNDED' AND (q.collected<=0 OR q.collected<>q.refunded))
+ OR (q.status='PREPAID' AND q.collected<>q.prepayment_amount)
+ OR (q.status='PREPAY_PENDING' AND q.collected<>0)
+ OR (q.status='RETAINED' AND (q.collected-q.refunded<>q.retained_amount OR q.retained_amount>q.prepayment_amount OR q.final_receivable<>q.retained_amount))
+ OR (q.status='FREE' AND EXISTS(SELECT 1 FROM money_transaction m WHERE m.charge_id=q.charge_id));
 SELECT 'physical_quantity',COALESCE(SUM(physical_quantity),0) FROM vaccine_batch;
 SELECT 'reserved_quantity',COALESCE(SUM(reserved_quantity),0) FROM vaccine_batch;
 SELECT 'booked_count',COUNT(*) FROM appointment WHERE status='BOOKED';

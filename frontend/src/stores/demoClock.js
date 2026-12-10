@@ -18,10 +18,11 @@ export function businessMillis(value) {
 }
 let pending, ticker, poller
 export const useDemoClockStore = defineStore('demo-clock', {
-  state: () => ({ enabled: true, mode: 'REAL', business_time: civilNow(), real_time: '', revision: -1, instance_id: '', received: performance.now(), tick: 0, ready: false, syncError: false }),
+  state: () => ({ enabled: true, mode: 'REAL', business_time: civilNow(), real_time: '', revision: -1, instance_id: '', received: performance.now(), tick: 0, ready: false, syncError: false, expiry_pending: 0, expiry_warning: '' }),
   getters: {
     nowMillis: state => { void state.tick; return businessMillis(state.business_time) + (state.mode === 'FROZEN' ? 0 : performance.now() - state.received) },
     nowText() { return new Date(this.nowMillis).toISOString().slice(0, 19) },
+    realNowText: state => { void state.tick; return state.real_time ? new Date(businessMillis(state.real_time) + performance.now() - state.received).toISOString().slice(0, 19) : '' },
     today() { return this.nowText.slice(0, 10) },
     isDemo: state => state.mode !== 'REAL',
   },

@@ -36,6 +36,7 @@ const local = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000
     const admin = await shortcut('SUPER_ADMIN'), purchaser = await shortcut('PURCHASER')
     scheduler = await shortcut('SCHEDULER')
     const tag = Date.now().toString(), now = new Date()
+    const room = await api('POST', 'rooms', { code: 'UI-PREPAY-' + tag, name: '虚构支付验证接种室-' + tag, location: '虚构UI楼层', max_shift_capacity: 20 }, admin)
     const vaccine = await api('POST', 'vaccines', { name: '虚构模拟预付验证-' + tag, specification: '虚构演示，1剂/支' }, admin)
     const managerUsername = 'ui_manager_' + tag, managerPassword = 'UI-' + crypto.randomUUID() + '!'
     await api('POST', 'accounts', { username: managerUsername, password: managerPassword, display_name: '虚构护士管理验证', role: 'STAFF_MANAGER' }, admin)
@@ -50,7 +51,7 @@ const local = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000
       if (late) assert.ok(start - now < 24 * 3600000, 'No free late-cancellation test slot')
       const end = new Date(start.getTime() + 1800000)
       assert.equal(start.getDate(), end.getDate())
-      const result = await api('POST', 'shifts', { staff_id: staff.staff_id, batch_id: receipt.batch_id, starts_at: local(start), ends_at: local(end), capacity: 2 }, scheduler)
+      const result = await api('POST', 'shifts', { room_id: room.room_id, staff_id: staff.staff_id, batch_id: receipt.batch_id, starts_at: local(start), ends_at: local(end), capacity: 2 }, scheduler)
       shifts.push(result.shift_id)
       await api('POST', `shifts/${result.shift_id}/publish`, {}, scheduler)
       return result.shift_id

@@ -17,6 +17,8 @@ public class SingleSchema implements ApplicationRunner {
     private final DataSource dataSource;
     private final BCryptPasswordEncoder encoder;
     private final SingleSettings settings;
+    private final DemoClock clock;
+    private final AppointmentExpiryService expiry;
     private final org.springframework.transaction.PlatformTransactionManager transactions;
     private volatile boolean ready;
     public boolean ready() { return ready; }
@@ -32,6 +34,16 @@ public class SingleSchema implements ApplicationRunner {
         column("charge_order","settled_at","DATETIME");
         column("charge_order","final_receivable","DECIMAL(14,2)");
         column("money_transaction","simulated","TINYINT NOT NULL DEFAULT 0");
+        column("appointment","payment_deadline","DATETIME");
+        column("appointment","termination_source","VARCHAR(30)");
+        column("charge_order","updated_source","VARCHAR(30) NOT NULL DEFAULT 'USER'");
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='charge_order' AND column_name='updated_by' AND is_nullable='NO'",Long.class)>0)
+            jdbc.execute("ALTER TABLE charge_order MODIFY COLUMN updated_by BIGINT NULL");
+        column("shift","room_id","BIGINT NULL");
+        column("shift","room_code_snapshot","VARCHAR(40)");
+        column("shift","room_name_snapshot","VARCHAR(80)");
+        column("shift","room_location_snapshot","VARCHAR(200)");
+        column("shift","room_capacity_snapshot","INT");
         column("staff","user_id","BIGINT UNIQUE");
         if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name='staff' AND column_name='user_id' AND referenced_table_name='user_account'",Long.class)==0)
             jdbc.execute("ALTER TABLE staff ADD CONSTRAINT fk_staff_user FOREIGN KEY(user_id) REFERENCES user_account(user_id)");
@@ -50,7 +62,28 @@ public class SingleSchema implements ApplicationRunner {
             settings.bootstrapPassword(password);
         }
         enforceSingleAdministrator();
+        migrateRoomsAndDeadlines();
         ready=true;
+    }
+    void migrateRoomsAndDeadlines() {
+        long admin=jdbc.queryForObject("SELECT user_id FROM user_account WHERE role='SUPER_ADMIN'",Long.class);
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM shift WHERE room_id IS NULL",Long.class)>0){
+            jdbc.update("INSERT INTO vaccination_room(code,name,location,max_shift_capacity,created_by,updated_by,remark) VALUES('LEGACY-ROOM-01','原场所（历史未细分）','历史未记录具体门牌，待机构核实',NULL,?,?, '迁移占位房间，不代表已核实的真实接种室') ON DUPLICATE KEY UPDATE code=code",admin,admin);
+            long room=jdbc.queryForObject("SELECT room_id FROM vaccination_room WHERE code='LEGACY-ROOM-01'",Long.class);
+            jdbc.update("UPDATE shift SET room_id=? WHERE room_id IS NULL",room);
+        }
+        jdbc.update("UPDATE shift s JOIN vaccination_room r ON r.room_id=s.room_id SET s.room_code_snapshot=r.code,s.room_name_snapshot=r.name,s.room_location_snapshot=r.location,s.room_capacity_snapshot=r.max_shift_capacity WHERE s.status<>'DRAFT' AND s.room_name_snapshot IS NULL");
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name='shift' AND column_name='room_id' AND referenced_table_name='vaccination_room'",Long.class)==0)
+            jdbc.execute("ALTER TABLE shift ADD CONSTRAINT fk_shift_room FOREIGN KEY(room_id) REFERENCES vaccination_room(room_id)");
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='shift' AND column_name='room_id' AND is_nullable='YES'",Long.class)>0)
+            jdbc.execute("ALTER TABLE shift MODIFY COLUMN room_id BIGINT NOT NULL");
+        index("shift","idx_shift_room","room_id,status,starts_at,ends_at");index("shift","idx_shift_staff","staff_id,status,starts_at,ends_at");index("appointment","idx_appointment_expiry","status,payment_deadline");
+        // One-time grace for legacy simulated unpaid records; never renew a saved deadline on restart.
+        var at=clock.now();
+        jdbc.update("UPDATE appointment a JOIN shift s ON s.shift_id=a.shift_id JOIN charge_order c ON c.appointment_id=a.appointment_id SET a.payment_deadline=LEAST(?,s.starts_at),a.termination_source='MIGRATION_GRACE' WHERE a.payment_deadline IS NULL AND a.status='BOOKED' AND c.status='PREPAY_PENDING' AND c.payment_policy=?",at.plusMinutes(expiry.timeoutMinutes()),SimulatedPaymentService.POLICY);
+    }
+    private void index(String table,String name,String columns){
+        if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name=? AND index_name=?",Long.class,table,name)==0)jdbc.execute("ALTER TABLE "+table+" ADD INDEX "+name+"("+columns+")");
     }
     private void column(String table,String name,String type) {
         if(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?",Long.class,table,name)==0)

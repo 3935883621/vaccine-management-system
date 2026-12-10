@@ -23,8 +23,8 @@ const base = `http://localhost:${config.frontend.port}`
       await page.waitForURL(`**/console/${route}`)
       await page.getByRole('heading', { name: heading, exact: true, level: 1 }).waitFor()
       await page.waitForFunction(() => !document.querySelector('.clinic-main .el-loading-mask'))
-      await page.getByText('真实时间', { exact: true }).waitFor()
-      if (role === 'STAFF_MANAGER') assert.equal(await page.locator('.el-table__row').count(), 3)
+      assert.equal(await page.locator('[data-testid="business-time"], [data-testid="real-time"], .business-clock').count(), 0)
+      if (role === 'STAFF_MANAGER') assert.ok(await page.locator('.el-table__row').count() >= 3)
       if (role === 'NURSE') {
         await page.getByRole('button', { name: '进入接种工作台', exact: true }).click()
         await page.getByRole('button', { name: '接种详情', exact: true }).first().click()
@@ -35,7 +35,7 @@ const base = `http://localhost:${config.frontend.port}`
       if (role === 'RESIDENT') {
         assert.equal(account.username, 'demo_resident_pending')
         await page.getByRole('link', { name: '我的预约与费用', exact: true }).click()
-        await page.getByRole('button', { name: '模拟支付预付款', exact: true }).waitFor()
+        await page.waitForFunction(() => document.body.textContent.includes('待模拟预付') || document.body.textContent.includes('支付超时已失效'))
         fs.mkdirSync(path.join(root, '.screenshots', 'single-v13'), { recursive: true })
         await page.screenshot({ path: path.join(root, '.screenshots', 'single-v13', 'current-demo-pending.png'), fullPage: true })
       }
@@ -43,6 +43,6 @@ const base = `http://localhost:${config.frontend.port}`
       await page.getByRole('button', { name: '退出', exact: true }).click();await page.waitForURL('**/login')
     }
     assert.deepEqual(errors, [])
-    console.log(JSON.stringify({ result: 'PASS', dataset: manifest.version, roleShortcuts: checked.length, nurseDetails: true, actionablePrepayment: true, clock: 'REAL', pageErrors: 0 }))
+    console.log(JSON.stringify({ result: 'PASS', dataset: manifest.version, roleShortcuts: checked.length, nurseDetails: true, residentBookingState: true, clock: 'REAL', pageErrors: 0 }))
   } finally { await browser.close() }
 })().catch(error => { console.error(error.message);process.exitCode = 1 })

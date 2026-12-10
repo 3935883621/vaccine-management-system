@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Explicit opt-in. Creates and deletes only a UUID-named isolated MySQL database. */
-@SpringBootTest(properties={"single.runtime-dir=../.runtime/test","spring.datasource.hikari.connection-init-sql=SET time_zone = '+08:00'"})
+@SpringBootTest(properties={"single.runtime-dir=../.runtime/test","single.expiry-scheduling-enabled=false","spring.datasource.hikari.connection-init-sql=SET time_zone = '+08:00'"})
 @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named="MYSQL_SINGLE_TEST",matches="true")
 class ClinicIntegrationTest {
@@ -46,7 +46,10 @@ class ClinicIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired SingleSchema schema;
     @Autowired DemoClock clock;
-    long admin,scheduler,purchaser,manager,nurseUser,vaccine,staff,batch,receipt;
+    @Autowired RoomService rooms;
+    @Autowired AppointmentExpiryService expiry;
+    @Autowired ResidentVaccineService catalogue;
+    long admin,scheduler,purchaser,manager,nurseUser,vaccine,staff,batch,receipt,room;
     Map<String,Object> map(Object... pairs){var m=new LinkedHashMap<String,Object>();for(int i=0;i<pairs.length;i+=2)m.put(pairs[i].toString(),pairs[i+1]);return m;}
     void as(long id,Role role){UserContext.set(new UserContext.LoginPrincipal(id,role));}
     long n(Map<String,Object> row,String key){return ((Number)row.get(key)).longValue();}
@@ -60,19 +63,20 @@ class ClinicIntegrationTest {
         clock.reset();
         for(String trigger:List.of("fail_money","fail_inventory"))db.execute("DROP TRIGGER IF EXISTS "+trigger);
         db.update("DELETE FROM money_transaction WHERE original_money_id IS NOT NULL");
-        for(String table:List.of("money_transaction","inventory_transaction","vaccination_record","charge_order","appointment","shift","stock_receipt","vaccine_batch","staff","vaccine","resident"))db.update("DELETE FROM "+table);
+        for(String table:List.of("money_transaction","inventory_transaction","vaccination_record","charge_order","appointment","shift","vaccination_room","stock_receipt","vaccine_batch","staff","vaccine","resident"))db.update("DELETE FROM "+table);
         admin=scalar("SELECT MIN(user_id) FROM user_account WHERE role='SUPER_ADMIN'");
         db.update("DELETE FROM user_account WHERE user_id<>?",admin);superuser();
         scheduler=n(clinic.account(map("username","scheduler","password","Scheduler-123!","display_name","排班测试","role","SCHEDULER")),"user_id");
         purchaser=n(clinic.account(map("username","purchaser","password","Purchaser-123!","display_name","采购测试","role","PURCHASER")),"user_id");
         vaccine=n(clinic.vaccine(map("name","虚构测试疫苗","specification","1剂/支")),"vaccine_id");
+        room=n(rooms.create(roomData("ROOM-A",1000)),"room_id");
         manager=n(clinic.account(map("username","manager","password","Manager-123!","display_name","护士信息管理测试","role","STAFF_MANAGER")),"user_id");
         manage();var nurse=clinic.staff(nurseData("nurse"));staff=n(nurse,"staff_id");nurseUser=n(nurse,"user_id");
         purchase();var r=clinic.receipt(receiptData("receipt-1",100));batch=n(r,"batch_id");receipt=n(r,"receipt_id");superuser();price(new BigDecimal("100.00"),new BigDecimal("20.00"));
     }
     Map<String,Object> receiptData(String voucher,int qty){return map("vaccine_id",vaccine,"manufacturer","虚构企业","license_holder","虚构持有人","batch_no","DEMO-BATCH","service_category","NON_PROGRAM","expiry_date",Rules.today().plusYears(1).toString(),"mode","PURCHASE","quantity",qty,"unit_price","100.0000","other_amount","0.00","voucher_line",voucher,"packaging",qty+"支×1剂","source_cdc","虚构合规来源","distributor","虚构配送","acceptance_ref","虚构验收","temperature_ref","虚构温度记录","settlement_ref","虚构结算单","received_at",Rules.now().minusMinutes(5).toString());}
     void price(BigDecimal v,BigDecimal s){clinic.price(batch,map("vaccine_fee",v,"service_fee",s,"price_region","虚构演示地区","price_basis","仅用于测试，不是正式收费依据","price_valid_from",Rules.today().minusDays(1).toString(),"price_valid_to",Rules.today().plusMonths(6).toString()));}
-    long shift(int capacity,int day){schedule();var start=Rules.today().plusDays(day).atTime(9,0);long id=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at",start.toString(),"ends_at",start.plusHours(1).toString(),"capacity",capacity)),"shift_id");clinic.publish(id);return id;}
+    long shift(int capacity,int day){schedule();var start=Rules.today().plusDays(day).atTime(9,0);long id=n(clinic.draft(map("room_id",room,"staff_id",staff,"batch_id",batch,"starts_at",start.toString(),"ends_at",start.plusHours(1).toString(),"capacity",capacity)),"shift_id");clinic.publish(id);return id;}
     long resident(String name){UserContext.clear();return n(clinic.register(map("username",name,"password","Resident-123!","name",name,"birth_date","2000-01-01","phone","13800000000","document_type","PASSPORT","document_no","TEST-"+name)),"user_id");}
     Map<String,Object> bookingData(long shift,String request){return map("shift_id",shift,"request_key",request,"accept_payment_policy",true,"payment_policy",SimulatedPaymentService.POLICY);}
     long prepaidBook(long user,long shift){as(user,Role.RESIDENT);return n(clinic.book(bookingData(shift,UUID.randomUUID().toString())),"appointment_id");}
@@ -82,8 +86,9 @@ class ClinicIntegrationTest {
     void start(long shift){db.update("UPDATE shift SET starts_at=?,ends_at=? WHERE shift_id=?",Rules.now().minusHours(1),Rules.now().plusHours(1),shift);}
     long charge(long appointment){schedule();clinic.precheck(appointment,map("professional_id",staff,"result","PASS","precheck_ref","虚构核查记录","consent_ref","虚构同意书"));return n(clinic.charge(appointment),"charge_id");}
     Map<String,Object> funds(String key,String value){return map("request_key",key,"amount",value,"channel","虚构线下渠道","source_system","TEST","voucher",key,"occurred_at",Rules.now().toString(),"reason","测试未接种退款");}
+    Map<String,Object> roomData(String code,int capacity){return map("code",code,"name","虚构接种室-"+code,"location","虚构楼层门牌-"+code,"max_shift_capacity",capacity,"remark","仅内部可见");}
     Map<String,Object> nurseData(String username){return map("username",username,"password","Nurse-12345!","name","测试接种护士-"+username,"phone","13800000000","qualification_ref","虚构资格核验","training_ref","虚构培训记录");}
-    Map<String,Object> clinicalData(long appointment){return map("staff_id",staff,"actual_time",clock.now().toString(),"trace_code","TEST-TRACE-"+appointment,"vaccination_site","虚构演示部位","administration_route","虚构演示途径","dose_description","虚构演示1剂","vaccination_notes","仅用于测试");}
+    Map<String,Object> clinicalData(long appointment){return map("room_id",room,"staff_id",staff,"actual_time",clock.now().toString(),"trace_code","TEST-TRACE-"+appointment,"vaccination_site","虚构演示部位","administration_route","虚构演示途径","dose_description","虚构演示1剂","vaccination_notes","仅用于测试");}
     long complete(long appointment){nurseLogin();return n(clinic.complete(appointment,clinicalData(appointment)),"record_id");}
     void stock(long physical,long reserved){var row=db.queryForMap("SELECT * FROM vaccine_batch WHERE batch_id=?",batch);assertEquals(physical,n(row,"physical_quantity"));assertEquals(reserved,n(row,"reserved_quantity"));}
     @AfterEach void clear(){clock.reset();UserContext.clear();}
@@ -104,7 +109,7 @@ class ClinicIntegrationTest {
     long futureDemoShift() {
         clock.move(DemoClock.Mode.FROZEN,LocalDateTime.parse("2050-01-01T08:00:00"));
         db.update("UPDATE vaccine_batch SET expiry_date='2051-01-01',price_valid_from='2050-01-01',price_valid_to='2051-01-01' WHERE batch_id=?",batch);
-        schedule();long s=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at","2050-01-03T09:00:00","ends_at","2050-01-03T09:40:00","capacity",2)),"shift_id");clinic.publish(s);return s;
+        schedule();long s=n(clinic.draft(map("room_id",room,"staff_id",staff,"batch_id",batch,"starts_at","2050-01-03T09:00:00","ends_at","2050-01-03T09:40:00","capacity",2)),"shift_id");clinic.publish(s);return s;
     }
     @Test void demoTimeDrivesFullFutureClinicalAndFinancialWorkflow(){
         long s=futureDemoShift(),u=resident("future-demo"),a=prepaidBook(u,s);deposit(u,a);
@@ -173,15 +178,147 @@ class ClinicIntegrationTest {
         assertThrows(BusinessException.class,()->clinic.precheck(a,check));check.put("professional_id",staff);clinic.precheck(a,check);
         assertEquals(nurseUser,scalar("SELECT operator_id FROM appointment WHERE appointment_id=?",a));
     }
+    long draftAt(long roomId,long person,LocalDateTime start,int capacity){schedule();return n(clinic.draft(map("room_id",roomId,"staff_id",person,"batch_id",batch,"starts_at",start.toString(),"ends_at",start.plusHours(1).toString(),"capacity",capacity)),"shift_id");}
+    long secondNurse(String username){manage();return n(clinic.staff(nurseData(username)),"staff_id");}
+    @Test void roomMaintenancePermissionsCapacityAndSnapshots() throws Exception {
+        superuser();var input=roomData("ROOM-B",15);input.put("code"," room-b ");long b=n(rooms.create(input),"room_id");assertEquals("ROOM-B",db.queryForObject("SELECT code FROM vaccination_room WHERE room_id=?",String.class,b));
+        schedule();assertThrows(BusinessException.class,()->rooms.create(roomData("ILLEGAL",10)));
+        var start=Rules.today().plusDays(1).atTime(9,0);assertThrows(BusinessException.class,()->draftAt(b,staff,start,16));
+        long s=draftAt(b,staff,start,10);clinic.publish(s);superuser();
+        assertThrows(BusinessException.class,()->rooms.enabled(b,map("enabled",false)));
+        var moved=roomData("ROOM-B",15);moved.put("location","改位置");assertThrows(BusinessException.class,()->rooms.update(b,moved));
+        assertThrows(BusinessException.class,()->rooms.update(b,roomData("ROOM-B",9)));
+        rooms.update(b,roomData("ROOM-B",20));schedule();clinic.close(s,map("reason","测试取消"),true);
+        superuser();var renamed=roomData("ROOM-B",20);renamed.put("name","新名称");rooms.update(b,renamed);rooms.enabled(b,map("enabled",false));
+        assertEquals("虚构接种室-ROOM-B",db.queryForObject("SELECT room_name_snapshot FROM shift WHERE shift_id=?",String.class,s));
+        assertThrows(BusinessException.class,()->draftAt(b,staff,start.plusDays(1),1));
+        long user=resident("room-http");mvc.perform(get("/api/rooms").header("Authorization","Bearer "+jwt.generateToken(user,Role.RESIDENT))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/rooms").header("Authorization","Bearer "+jwt.generateToken(scheduler,Role.SCHEDULER)).contentType("application/json").content(json.writeValueAsString(roomData("DENY",10)))).andExpect(status().isForbidden());
+    }
+    @Test void parallelRoomsNeedDifferentNursesAndShareInventory(){
+        superuser();long b=n(rooms.create(roomData("ROOM-B",30)),"room_id"),other=secondNurse("room-other");var start=Rules.today().plusDays(1).atTime(9,0);
+        long first=draftAt(room,staff,start,20);clinic.publish(first);
+        long sameRoom=draftAt(room,other,start,10);assertThrows(BusinessException.class,()->clinic.publish(sameRoom));stock(100,20);
+        long sameNurse=draftAt(b,staff,start,10);assertThrows(BusinessException.class,()->clinic.publish(sameNurse));stock(100,20);
+        long valid=draftAt(b,other,start,10);clinic.publish(valid);stock(100,30);
+        long next=draftAt(b,other,start.plusHours(1),10);clinic.publish(next);stock(100,40);
+        assertEquals(2,clinic.shifts(map("from",start.toLocalDate().toString(),"room_id",b,"status","PUBLISHED")).size());
+        superuser();var unavailable=rooms.availability(map("starts_at",start.toString(),"ends_at",start.plusHours(1).toString()));assertTrue(unavailable.stream().noneMatch(r->Boolean.TRUE.equals(r.get("available"))));
+    }
+    @Test void endedIntervalsRemainProtectedAfterDemoClockRewind(){
+        long s=shift(2,2);var original=db.queryForObject("SELECT starts_at FROM shift WHERE shift_id=?",LocalDateTime.class,s);
+        clock.move(DemoClock.Mode.FROZEN,original.plusHours(1));schedule();clinic.close(s,map("service_checked",true),false);stock(100,0);
+        clock.move(DemoClock.Mode.FROZEN,original.minusDays(1));long repeated=draftAt(room,staff,original,2);assertThrows(BusinessException.class,()->clinic.publish(repeated));stock(100,0);
+    }
+    @Test void concurrentRoomsCannotOverReserveSharedBatch() throws Exception {
+        superuser();long b=n(rooms.create(roomData("ROOM-B",100)),"room_id"),other=secondNurse("shared-batch-nurse");var at=Rules.today().plusDays(1).atTime(9,0);
+        long a=draftAt(room,staff,at,60),c=draftAt(b,other,at,60);var go=new CountDownLatch(1);int wins=0;
+        try(var pool=Executors.newFixedThreadPool(2)){List<Future<Boolean>> results=new ArrayList<>();for(long s:List.of(a,c))results.add(pool.submit(()->{schedule();go.await();try{clinic.publish(s);return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));go.countDown();for(var result:results)if(result.get(10,TimeUnit.SECONDS))wins++;}
+        assertEquals(1,wins);stock(100,60);
+    }
+    @Test void roomMigrationAndPendingPaymentGraceAreIdempotent(){
+        long s=shift(3,2),u=resident("legacy-room"),a=prepaidBook(u,s);var before=newCharge(a);
+        db.execute("ALTER TABLE shift MODIFY COLUMN room_id BIGINT NULL");db.update("UPDATE shift SET room_id=NULL,room_name_snapshot=NULL WHERE shift_id=?",s);db.update("UPDATE appointment SET payment_deadline=NULL WHERE appointment_id=?",a);
+        schema.migrateRoomsAndDeadlines();LocalDateTime deadline=db.queryForObject("SELECT payment_deadline FROM appointment WHERE appointment_id=?",LocalDateTime.class,a);
+        clock.move(DemoClock.Mode.FROZEN,clock.now().plusMinutes(2));schema.migrateRoomsAndDeadlines();
+        assertEquals(deadline,db.queryForObject("SELECT payment_deadline FROM appointment WHERE appointment_id=?",LocalDateTime.class,a));
+        assertEquals(1,scalar("SELECT COUNT(*) FROM vaccination_room WHERE code='LEGACY-ROOM-01'"));assertEquals("原场所（历史未细分）",db.queryForObject("SELECT room_name_snapshot FROM shift WHERE shift_id=?",String.class,s));
+        assertNull(db.queryForObject("SELECT room_capacity_snapshot FROM shift WHERE shift_id=?",Integer.class,s));assertEquals(before.get("receivable"),newCharge(a).get("receivable"));stock(100,3);
+        long migrated=scalar("SELECT room_id FROM shift WHERE shift_id=?",s);assertThrows(BusinessException.class,()->draftAt(migrated,staff,clock.now().plusDays(1),1));
+    }
+    @Test void paymentDeadlineBoundaryCommitsExpiryAndReleasesOnlySeat(){
+        long s=shift(1,2),u=resident("expiry-owner");var initial=clock.now();clock.move(DemoClock.Mode.FROZEN,initial);long a=prepaidBook(u,s);var request=bookingData(s,"retry-original");
+        assertEquals(initial.plusMinutes(15),db.queryForObject("SELECT payment_deadline FROM appointment WHERE appointment_id=?",LocalDateTime.class,a));
+        clock.move(DemoClock.Mode.FROZEN,initial.plusMinutes(15));as(u,Role.RESIDENT);assertThrows(BusinessException.class,()->clinic.prepay(a,map("request_key","too-late")));
+        assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertEquals("VOID",newCharge(a).get("status"));assertEquals("SYSTEM_TIMEOUT",newCharge(a).get("updated_source"));assertNull(newCharge(a).get("updated_by"));
+        assertEquals(new BigDecimal("0.00"),newCharge(a).get("final_receivable"));assertEquals(0,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,1);
+        assertEquals(1,n(clinic.shifts().getFirst(),"remaining"));long replacement=n(clinic.book(request),"appointment_id");assertNotEquals(a,replacement);stock(100,1);
+        clock.move(DemoClock.Mode.FROZEN,initial.plusMinutes(29).plusSeconds(59));clinic.prepay(replacement,map("request_key","before-new-deadline"));assertEquals("PREPAID",newCharge(replacement).get("status"));
+        clock.move(DemoClock.Mode.FROZEN,initial.plusHours(2));expiry.sweep();assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,replacement));
+    }
+    @Test void schedulerExpiryWithoutLoginAndReplayCannotReviveBooking(){
+        long s=shift(2,2),u=resident("expiry-system");clock.move(DemoClock.Mode.FROZEN,clock.now());var body=bookingData(s,"same-booking-key");as(u,Role.RESIDENT);long a=n(clinic.book(body),"appointment_id");
+        clock.move(DemoClock.Mode.FROZEN,clock.now().plusMinutes(15));UserContext.clear();var job=new AppointmentExpiryJob(expiry,schema);job.scan();job.recover();
+        assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertNull(db.queryForObject("SELECT operator_id FROM appointment WHERE appointment_id=?",Long.class,a));
+        as(u,Role.RESIDENT);assertEquals(a,n(clinic.book(body),"appointment_id"));assertEquals(1,scalar("SELECT COUNT(*) FROM appointment"));stock(100,2);
+        clock.move(DemoClock.Mode.FROZEN,clock.now().minusHours(1));expiry.sweep();assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));
+    }
+    @Test void expiryDoesNotCancelFreePrepaidOrLegacyOnsiteRecords(){
+        long s=shift(4,2),u=resident("expires-unpaid"),a=prepaidBook(u,s),v=resident("stays-prepaid"),b=prepaidBook(v,s);deposit(v,b);
+        long w=resident("stays-legacy"),c=book(w,s);db.update("UPDATE appointment SET payment_deadline=? WHERE appointment_id IN (?,?,?)",clock.now().minusMinutes(1),a,b,c);
+        clock.move(DemoClock.Mode.FROZEN,clock.now().plusMinutes(20));expiry.sweep();
+        assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,b));assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,c));assertEquals(1,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,4);
+        superuser();db.update("UPDATE vaccine_batch SET service_category='PROGRAM' WHERE batch_id=?",batch);price(BigDecimal.ZERO,BigDecimal.ZERO);long freeShift=shift(1,3),freeUser=resident("free-no-expiry"),free=prepaidBook(freeUser,freeShift);
+        clock.move(DemoClock.Mode.FROZEN,clock.now().plusHours(1));expiry.sweep();assertEquals("FREE",newCharge(free).get("status"));assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,free));
+    }
+    @Test void expiryVersusPaymentIsSerializedAndIdempotent() throws Exception {
+        long s=shift(1,2),u=resident("expiry-race"),a=prepaidBook(u,s);var deadline=db.queryForObject("SELECT payment_deadline FROM appointment WHERE appointment_id=?",LocalDateTime.class,a);clock.move(DemoClock.Mode.FROZEN,deadline);
+        var go=new CountDownLatch(1);try(var pool=Executors.newFixedThreadPool(2)){
+            var payment=pool.submit(()->{as(u,Role.RESIDENT);go.await();try{clinic.prepay(a,map("request_key","race-payment"));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}});
+            var scan=pool.submit(()->{go.await();return expiry.sweep();});go.countDown();assertFalse(payment.get(10,TimeUnit.SECONDS));scan.get(10,TimeUnit.SECONDS);
+        }
+        assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertEquals(0,expiry.sweep());assertEquals(0,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,1);
+    }
+    @Test void deadlineIsCappedAtStartAndCloseDoesNotConvertExpiredToNoShow(){
+        var start=clock.now().plusMinutes(5);clock.move(DemoClock.Mode.FROZEN,clock.now());long s=draftAt(room,staff,start,2);clinic.publish(s);long u=resident("short-window"),a=prepaidBook(u,s);
+        assertEquals(start,db.queryForObject("SELECT payment_deadline FROM appointment WHERE appointment_id=?",LocalDateTime.class,a));clock.move(DemoClock.Mode.FROZEN,start.plusHours(1));schedule();clinic.close(s,map("service_checked",true),false);
+        assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));stock(100,0);
+    }
+    @Test void expiryFailureRollsBackAndNextSweepRecovers(){
+        long s=shift(1,2),u=resident("expiry-rollback"),a=prepaidBook(u,s);db.update("UPDATE appointment SET payment_deadline=? WHERE appointment_id=?",clock.now(),a);
+        db.execute("CREATE TRIGGER fail_money BEFORE UPDATE ON charge_order FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='test failure'");
+        assertEquals(0,expiry.sweep());assertEquals("BOOKED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertEquals("PREPAY_PENDING",newCharge(a).get("status"));
+        db.execute("DROP TRIGGER fail_money");assertEquals(1,expiry.sweep());assertEquals("VOID",newCharge(a).get("status"));stock(100,1);
+    }
+    @Test void vaccineCatalogueFilteringPrivacyAndAvailability() throws Exception {
+        long s=shift(2,2),u=resident("catalogue-user");as(u,Role.RESIDENT);var all=catalogue.list(map("q","虚构测试","only_available","true","room_id",room,"page_size",1));assertEquals(1,((Number)all.get("total")).intValue());
+        var detail=catalogue.detail(vaccine,map());assertEquals(2L,detail.get("remaining"));assertEquals(new BigDecimal("120.00"),detail.get("price_from"));assertFalse(detail.toString().contains("unit_price"));assertFalse(detail.toString().contains("仅内部可见"));
+        assertEquals(0,((Number)catalogue.list(map("q","不存在的疫苗")).get("total")).intValue());assertTrue(((List<?>)catalogue.list(map("page",2,"page_size",1)).get("items")).isEmpty());
+        assertThrows(BusinessException.class,()->catalogue.list(map("from","2050-01-02","to","2050-01-01")));assertThrows(BusinessException.class,()->clinic.vaccines());
+        long a=prepaidBook(u,s);db.update("UPDATE appointment SET payment_deadline=? WHERE appointment_id=?",clock.now(),a);assertEquals(2L,catalogue.detail(vaccine,map()).get("remaining"));
+        assertEquals(1,clinic.appointments(map("q","虚构测试","status","PAYMENT_EXPIRED","room_id",room)).size());long other=resident("catalogue-other");as(other,Role.RESIDENT);assertTrue(clinic.appointments(map("resident_id",u)).isEmpty());
+        mvc.perform(get("/api/resident/vaccines").header("Authorization","Bearer "+jwt.generateToken(scheduler,Role.SCHEDULER))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/resident/vaccines/"+vaccine).header("Authorization","Bearer "+jwt.generateToken(u,Role.RESIDENT))).andExpect(status().isOk()).andExpect(jsonPath("$.data.available_shifts[0].room_name").value("虚构接种室-ROOM-A"));
+    }
+    @Test void vaccinePricesComeFromPublishedShiftsAndNotFreeStock(){
+        long s=shift(100,2);superuser();price(new BigDecimal("200.00"),new BigDecimal("30.00"));
+        // All physical stock is reserved, but that published shift still offers 100 slots.
+        long u=resident("reserved-but-available");as(u,Role.RESIDENT);assertEquals(100L,catalogue.detail(vaccine,map()).get("remaining"));assertEquals(new BigDecimal("120.00"),catalogue.detail(vaccine,map()).get("price_from"));
+        assertEquals(0,((Number)catalogue.list(map("service_category","PROGRAM")).get("total")).intValue());
+        superuser();clinic.resourceEnabled("vaccine",vaccine,map("enabled",false));as(u,Role.RESIDENT);assertEquals(0,((Number)catalogue.list(map()).get("total")).intValue());
+    }
+    @Test void clinicalTimeMustBelongToAssignedRoomIntervalButMayBeEnteredLater(){
+        long s=shift(2,2),u=resident("clinical-window"),a=prepaidBook(u,s);deposit(u,a);start(s);charge(a);schedule();clinic.simulateBalance(a,map("request_key","window-balance"));
+        var end=db.queryForObject("SELECT ends_at FROM shift WHERE shift_id=?",LocalDateTime.class,s);clock.move(DemoClock.Mode.FROZEN,end.plusMinutes(5));nurseLogin();
+        var data=clinicalData(a);data.put("actual_time",end.toString());assertThrows(BusinessException.class,()->clinic.complete(a,data));stock(100,2);
+        data.put("actual_time",end.minusSeconds(1).toString());clinic.complete(a,data);stock(99,1);
+    }
+    @Test void clockReportsExpiryFailuresForRetryWithoutLosingTheClockChange() throws Exception {
+        long s=shift(1,2),u=resident("expiry-warning"),a=prepaidBook(u,s);var deadline=db.queryForObject("SELECT payment_deadline FROM appointment WHERE appointment_id=?",LocalDateTime.class,a);
+        db.execute("CREATE TRIGGER fail_money BEFORE UPDATE ON charge_order FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='test failure'");
+        mvc.perform(put("/api/demo-clock/control").header("Authorization","Bearer "+jwt.generateToken(admin,Role.SUPER_ADMIN)).contentType("application/json").content(json.writeValueAsString(map("action","SET","mode","FROZEN","time",deadline.toString())))).andExpect(status().isOk()).andExpect(jsonPath("$.data.expiry_pending").value(1));
+        assertEquals(deadline,clock.now());db.execute("DROP TRIGGER fail_money");assertEquals(1,expiry.sweep());
+        mvc.perform(get("/api/demo-clock")).andExpect(status().isOk()).andExpect(jsonPath("$.data.expiry_pending").value(0));
+    }
+    @Test void expirySweepDoesNotExhaustConnectionPoolUnderConcurrentBooking() throws Exception {
+        long s=shift(1,2);List<Long> users=new ArrayList<>();for(int i=0;i<12;i++)users.add(resident("pool-user-"+i));var go=new CountDownLatch(1);int wins=0;
+        try(var pool=Executors.newFixedThreadPool(12)){List<Future<Boolean>> results=new ArrayList<>();for(long user:users)results.add(pool.submit(()->{as(user,Role.RESIDENT);go.await();try{clinic.book(bookingData(s,"pool-book-"+user));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));go.countDown();for(var result:results)if(result.get(15,TimeUnit.SECONDS))wins++;}
+        assertEquals(1,wins);assertEquals(1,scalar("SELECT COUNT(*) FROM appointment"));stock(100,1);
+    }
+    @Test void overdueUnpaidBookingCannotBeRecordedAsManualClinicalOutcome(){
+        long s=shift(1,2),u=resident("expiry-clinical"),a=prepaidBook(u,s);start(s);db.update("UPDATE appointment SET payment_deadline=? WHERE appointment_id=?",clock.now().minusSeconds(1),a);
+        nurseLogin();assertThrows(BusinessException.class,()->clinic.notVaccinated(a,map("reason","不应覆盖超时原因")));assertEquals(1,expiry.sweep());
+        assertEquals("PAYMENT_EXPIRED",db.queryForObject("SELECT status FROM appointment WHERE appointment_id=?",String.class,a));assertEquals(0,scalar("SELECT COUNT(*) FROM money_transaction"));stock(100,1);
+    }
     @Test void a01_a11_receiptAndPaymentAreSeparateAndIdempotent(){
         stock(100,0);purchase();clinic.receipt(receiptData("receipt-1",100));stock(100,0);assertEquals(1,scalar("SELECT COUNT(*) FROM inventory_transaction"));
         superuser();assertEquals(0,scalar("SELECT COUNT(*) FROM money_transaction"));var request=funds("purchase-1","10000.00");clinic.payReceipt(receipt,request);clinic.payReceipt(receipt,request);
         assertEquals(new BigDecimal("10000.00"),db.queryForObject("SELECT SUM(amount) FROM money_transaction",BigDecimal.class));assertThrows(BusinessException.class,()->clinic.payReceipt(receipt,funds("purchase-2","100.00")));
     }
     @Test void a02_publishCapacityAndConflicts(){
-        shift(20,1);stock(100,20);schedule();var s=Rules.today().plusDays(1).atTime(9,30);long other=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at",s.toString(),"ends_at",s.plusHours(1).toString(),"capacity",10)),"shift_id");
+        shift(20,1);stock(100,20);schedule();var s=Rules.today().plusDays(1).atTime(9,30);long other=n(clinic.draft(map("room_id",room,"staff_id",staff,"batch_id",batch,"starts_at",s.toString(),"ends_at",s.plusHours(1).toString(),"capacity",10)),"shift_id");
         assertThrows(BusinessException.class,()->clinic.publish(other));stock(100,20);
-        s=Rules.today().plusDays(2).atTime(9,0);long tooMany=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at",s.toString(),"ends_at",s.plusHours(1).toString(),"capacity",81)),"shift_id");assertThrows(BusinessException.class,()->clinic.publish(tooMany));stock(100,20);
+        var later=Rules.today().plusDays(2).atTime(9,0);assertThrows(BusinessException.class,()->clinic.draft(map("room_id",room,"staff_id",staff,"batch_id",batch,"starts_at",later.toString(),"ends_at",later.plusHours(1).toString(),"capacity",81)));stock(100,20);
     }
     @Test void a03_lastSeatConcurrencyAndRequestRetry() throws Exception {
         long s=shift(1,1),u=resident("resident1"),v=resident("resident2");var ready=new CountDownLatch(2);var go=new CountDownLatch(1);
@@ -192,7 +329,7 @@ class ClinicIntegrationTest {
         var a=db.queryForMap("SELECT a.*,r.user_id FROM appointment a JOIN resident r ON r.resident_id=a.resident_id");as(n(a,"user_id"),Role.RESIDENT);assertEquals(n(a,"appointment_id"),n(clinic.book(bookingData(s,a.get("request_key").toString())),"appointment_id"));stock(100,1);
     }
     @Test void a04_sameDayConcurrentBookingAndPrivacy() throws Exception {
-        long s=shift(3,1);schedule();var t=Rules.today().plusDays(1).atTime(11,0);long s2=n(clinic.draft(map("staff_id",staff,"batch_id",batch,"starts_at",t.toString(),"ends_at",t.plusHours(1).toString(),"capacity",3)),"shift_id");clinic.publish(s2);
+        long s=shift(3,1);schedule();var t=Rules.today().plusDays(1).atTime(11,0);long s2=n(clinic.draft(map("room_id",room,"staff_id",staff,"batch_id",batch,"starts_at",t.toString(),"ends_at",t.plusHours(1).toString(),"capacity",3)),"shift_id");clinic.publish(s2);
         long u=resident("sameDay"),other=resident("other");
         try(var pool=Executors.newFixedThreadPool(2)){var go=new CountDownLatch(1);List<Future<Boolean>> results=new ArrayList<>();for(long slot:List.of(s,s2))results.add(pool.submit(()->{as(u,Role.RESIDENT);go.await();try{clinic.book(bookingData(slot,UUID.randomUUID().toString()));return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));go.countDown();int wins=0;for(var result:results)if(result.get(15,TimeUnit.SECONDS))wins++;assertEquals(1,wins);}
         long appointment=scalar("SELECT appointment_id FROM appointment");as(other,Role.RESIDENT);assertTrue(clinic.appointments().isEmpty());assertThrows(BusinessException.class,()->clinic.cancel(appointment,map("reason","越权")));
@@ -232,7 +369,7 @@ class ClinicIntegrationTest {
         superuser();clinic.accountEnabled(purchaser,map("enabled",false));clinic.accountEnabled(purchaser,map("enabled",true));mvc.perform(get("/api/auth/me").header("Authorization","Bearer "+purchaseToken)).andExpect(status().isUnauthorized());
         String legacy=io.jsonwebtoken.Jwts.builder().subject("1").claim("role","SUPER_ADMIN").signWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor("VaccineManagementSystemJwtSecretKey2026_ChangeMeInProduction".getBytes())).compact();
         mvc.perform(get("/api/auth/me").header("Authorization","Bearer "+legacy)).andExpect(status().isUnauthorized());
-        long tables=scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()");assertEquals(12,tables);assertEquals(0,scalar("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema=DATABASE()"));
+        long tables=scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()");assertEquals(13,tables);assertEquals(0,scalar("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema=DATABASE()"));
     }
     @Test void a17_collectionAndCompletionFailuresRollbackAtomically(){
         long s=shift(2,1),u=resident("rollback"),a=book(u,s);start(s);long c=charge(a);schedule();
@@ -243,7 +380,7 @@ class ClinicIntegrationTest {
     @Test void concurrentPublishProtectsWholeSiteAndPublishedDraftIsImmutable() throws Exception {
         manage();long otherStaff=n(clinic.staff(nurseData("other-nurse")),"staff_id");schedule();
         var start=Rules.today().plusDays(1).atTime(9,0);List<Long> ids=new ArrayList<>();
-        for(long person:List.of(staff,otherStaff))ids.add(n(clinic.draft(map("staff_id",person,"batch_id",batch,"starts_at",start.toString(),"ends_at",start.plusHours(1).toString(),"capacity",20)),"shift_id"));
+        for(long person:List.of(staff,otherStaff))ids.add(n(clinic.draft(map("room_id",room,"staff_id",person,"batch_id",batch,"starts_at",start.toString(),"ends_at",start.plusHours(1).toString(),"capacity",20)),"shift_id"));
         try(var pool=Executors.newFixedThreadPool(2)){var go=new CountDownLatch(1);List<Future<Boolean>> results=new ArrayList<>();for(long id:ids)results.add(pool.submit(()->{schedule();go.await();try{clinic.publish(id);return true;}catch(BusinessException e){return false;}finally{UserContext.clear();}}));go.countDown();int wins=0;for(var result:results)if(result.get(15,TimeUnit.SECONDS))wins++;assertEquals(1,wins);}
         stock(100,20);schedule();long published=scalar("SELECT shift_id FROM shift WHERE status='PUBLISHED'");assertThrows(BusinessException.class,()->clinic.updateDraft(published,map("capacity",1)));
     }

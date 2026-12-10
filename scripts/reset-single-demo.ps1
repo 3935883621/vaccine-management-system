@@ -53,9 +53,9 @@ try {
     $env:PATH="C:/Users/admin1/program/maven/3.10.0/bin;C:/Program Files/nodejs;$env:PATH";$env:MAVEN_ARGS='-o'
     & (Join-Path $root 'server.ps1') stop backend
     $stopped=$true
-    $tables=@('user_account','resident','staff','vaccine','vaccine_batch','stock_receipt','shift','appointment','charge_order','vaccination_record','inventory_transaction','money_transaction')
+    $tables=@('user_account','resident','staff','vaccination_room','vaccine','vaccine_batch','stock_receipt','shift','appointment','charge_order','vaccination_record','inventory_transaction','money_transaction')
     $actual=@(Query-Demo 'vaccine_single_v13' "SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() ORDER BY table_name")
-    if(@(Compare-Object ($tables|Sort-Object) ($actual|Sort-Object)).Count -ne 0){throw '目标库不符合当前12表结构，拒绝清空'}
+    if(@(Compare-Object ($tables|Sort-Object) ($actual|Sort-Object)).Count -ne 0){throw '目标库不符合当前13表结构，拒绝清空'}
     if([long](Query-Demo 'vaccine_single_v13' "SELECT COUNT(*) FROM user_account WHERE role='SUPER_ADMIN' AND enabled=1") -ne 1){throw '唯一超管状态异常'}
     $countSql=($tables | ForEach-Object {"SELECT '$_',COUNT(*) FROM ``$_``;"}) -join "`n"
     $before=@(Query-Demo 'vaccine_single_v13' $countSql)
@@ -87,6 +87,7 @@ DELETE FROM vaccination_record;
 DELETE FROM charge_order;
 DELETE FROM appointment;
 DELETE FROM shift;
+DELETE FROM vaccination_room;
 DELETE FROM stock_receipt;
 DELETE FROM vaccine_batch;
 DELETE FROM staff;

@@ -8,6 +8,8 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.sql.*;
 import java.math.BigDecimal;
 import java.time.*;
@@ -27,10 +29,13 @@ public class ClinicService {
     private final SingleSettings settings;
     private final SimulatedPaymentService simulated;
     private final DemoClock clock;
+    private final RoomService rooms;
+    private final AppointmentExpiryService expiry;
+    private final PlatformTransactionManager transactions;
     LocalDateTime now() {return clock.now();}
     LocalDate today() {return clock.today();}
     private static final Set<Role> INTERNAL=Set.of(Role.SCHEDULER,Role.PURCHASER,Role.STAFF_MANAGER);
-    private static final String APPOINTMENTS="SELECT a.*,r.name resident_name,r.phone,s.starts_at,s.ends_at,s.staff_id,s.batch_id,s.status shift_status,v.name vaccine_name,b.batch_no,f.name staff_name,c.charge_id,c.status charge_status,c.receivable,c.payment_policy,c.policy_snapshot,c.prepayment_amount,c.retained_amount,c.retained_reason,c.final_receivable,CASE WHEN c.status IN ('PREPAY_PENDING','PREPAID','PENDING') THEN GREATEST(c.receivable-COALESCE((SELECT SUM(p.amount) FROM money_transaction p WHERE p.charge_id=c.charge_id AND p.type IN ('PREPAYMENT','COLLECTION')),0),0) ELSE 0 END balance_due,c.vaccine_fee,c.service_fee,c.price_basis,vr.record_id,vr.actual_time,vr.trace_code,vr.vaccination_site,vr.administration_route,vr.dose_description,vr.vaccination_notes,vr.observation_start,vr.observation_end,vr.observation_result,vr.abnormal_ref,COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type IN ('PREPAYMENT','COLLECTION')),0) collected,COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type IN ('PREPAY_REFUND','REFUND')),0) refunded FROM appointment a JOIN resident r ON r.resident_id=a.resident_id JOIN shift s ON s.shift_id=a.shift_id JOIN vaccine_batch b ON b.batch_id=s.batch_id JOIN vaccine v ON v.vaccine_id=b.vaccine_id JOIN staff f ON f.staff_id=s.staff_id LEFT JOIN charge_order c ON c.appointment_id=a.appointment_id LEFT JOIN vaccination_record vr ON vr.appointment_id=a.appointment_id";
+    private static final String APPOINTMENTS="SELECT a.*,r.name resident_name,r.phone,s.starts_at,s.ends_at,s.staff_id,s.batch_id,s.status shift_status,COALESCE(s.room_code_snapshot,rm.code) room_code,COALESCE(s.room_name_snapshot,rm.name) room_name,COALESCE(s.room_location_snapshot,rm.location) room_location,s.room_id,v.name vaccine_name,b.batch_no,f.name staff_name,c.charge_id,c.status charge_status,c.receivable,c.payment_policy,c.policy_snapshot,c.prepayment_amount,c.retained_amount,c.retained_reason,c.final_receivable,CASE WHEN c.status IN ('PREPAY_PENDING','PREPAID','PENDING') THEN GREATEST(c.receivable-COALESCE((SELECT SUM(p.amount) FROM money_transaction p WHERE p.charge_id=c.charge_id AND p.type IN ('PREPAYMENT','COLLECTION')),0),0) ELSE 0 END balance_due,c.vaccine_fee,c.service_fee,c.price_basis,vr.record_id,vr.actual_time,vr.trace_code,vr.vaccination_site,vr.administration_route,vr.dose_description,vr.vaccination_notes,vr.observation_start,vr.observation_end,vr.observation_result,vr.abnormal_ref,COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type IN ('PREPAYMENT','COLLECTION')),0) collected,COALESCE((SELECT SUM(m.amount) FROM money_transaction m WHERE m.charge_id=c.charge_id AND m.type IN ('PREPAY_REFUND','REFUND')),0) refunded FROM appointment a JOIN resident r ON r.resident_id=a.resident_id JOIN shift s ON s.shift_id=a.shift_id JOIN vaccine_batch b ON b.batch_id=s.batch_id JOIN vaccine v ON v.vaccine_id=b.vaccine_id JOIN staff f ON f.staff_id=s.staff_id JOIN vaccination_room rm ON rm.room_id=s.room_id LEFT JOIN charge_order c ON c.appointment_id=a.appointment_id LEFT JOIN vaccination_record vr ON vr.appointment_id=a.appointment_id";
 
     void role(Role... roles) {if(!Arrays.asList(roles).contains(UserContext.role())) throw BusinessException.forbidden("无权执行此操作");}
     long actor() {if(UserContext.userId()==null) throw BusinessException.unauthorized("请登录"); return UserContext.userId();}
@@ -112,7 +117,7 @@ public class ClinicService {
         for(int i=0;i<17;i++)sum+=(document.charAt(i)-'0')*w[i];check(code.charAt(sum%11)==document.charAt(17),"身份证校验码无效");
     }
 
-    public List<Map<String,Object>> vaccines() {return db.queryForList("SELECT * FROM vaccine ORDER BY vaccine_id");}
+    public List<Map<String,Object>> vaccines() {role(Role.SUPER_ADMIN,Role.SCHEDULER,Role.PURCHASER);return db.queryForList("SELECT * FROM vaccine ORDER BY vaccine_id");}
     private static final String STAFF="SELECT s.*,u.username,u.enabled account_enabled FROM staff s LEFT JOIN user_account u ON u.user_id=s.user_id";
     public List<Map<String,Object>> staff() {
         role(Role.SUPER_ADMIN,Role.SCHEDULER,Role.STAFF_MANAGER,Role.NURSE);
@@ -194,19 +199,20 @@ public class ClinicService {
         check(row.get("vaccine_fee")!=null&&row.get("service_fee")!=null&&row.get("price_basis")!=null,"尚未核实收费或免费依据");
         check(!today().isBefore(ld(row,"price_valid_from"))&&!today().isAfter(ld(row,"price_valid_to"))&&!serviceDate.isBefore(ld(row,"price_valid_from"))&&!serviceDate.isAfter(ld(row,"price_valid_to")),"收费依据未生效或已过期");
     }
+    void draftCapacity(long batch,int capacity){var b=one("SELECT * FROM vaccine_batch WHERE batch_id=?",batch);check(today().isBefore(ld(b,"expiry_date"))&&capacity<=number(b,"physical_quantity")-number(b,"reserved_quantity"),"预约容量超过批次当前可用库存");}
     @Transactional public Map<String,Object> draft(Map<String,Object> m) {
         role(Role.SCHEDULER);lock();long staff=id(m,"staff_id"),batch=id(m,"batch_id");LocalDateTime start=time(m,"starts_at"),end=time(m,"ends_at");
         check(start.isAfter(now())&&end.isAfter(start)&&start.toLocalDate().equals(end.toLocalDate()),"班次必须为未来同一天的连续时段");
-        int capacity=positive(m,"capacity");availableNurse(staff);one("SELECT batch_id FROM vaccine_batch WHERE batch_id=?",batch);
-        return Map.of("shift_id",insert("INSERT INTO shift(staff_id,batch_id,starts_at,ends_at,capacity,created_by) VALUES(?,?,?,?,?,?)",staff,batch,start,end,capacity,actor()));
+        int capacity=positive(m,"capacity");rooms.requireConfigured(id(m,"room_id"),capacity);availableNurse(staff);draftCapacity(batch,capacity);
+        return Map.of("shift_id",insert("INSERT INTO shift(staff_id,batch_id,starts_at,ends_at,capacity,created_by,room_id) VALUES(?,?,?,?,?,?,?)",staff,batch,start,end,capacity,actor(),id(m,"room_id")));
     }
     @Transactional public void deleteDraft(long id) {role(Role.SCHEDULER);lock();check(db.update("DELETE FROM shift WHERE shift_id=? AND status='DRAFT'",id)==1,"仅草稿可删除");}
     @Transactional public void updateDraft(long id,Map<String,Object> m) {
         role(Role.SCHEDULER);lock();var s=one("SELECT * FROM shift WHERE shift_id=? FOR UPDATE",id);check("DRAFT".equals(s.get("status")),"已发布班次不可直接编辑");
         long staff=id(m,"staff_id"),batch=id(m,"batch_id");LocalDateTime start=time(m,"starts_at"),end=time(m,"ends_at");
         check(start.isAfter(now())&&end.isAfter(start)&&start.toLocalDate().equals(end.toLocalDate()),"班次必须为未来同一天的连续时段");
-        availableNurse(staff);one("SELECT batch_id FROM vaccine_batch WHERE batch_id=?",batch);
-        db.update("UPDATE shift SET staff_id=?,batch_id=?,starts_at=?,ends_at=?,capacity=?,version=version+1 WHERE shift_id=?",staff,batch,start,end,positive(m,"capacity"),id);
+        availableNurse(staff);rooms.requireConfigured(id(m,"room_id"),positive(m,"capacity"));draftCapacity(batch,positive(m,"capacity"));
+        db.update("UPDATE shift SET staff_id=?,batch_id=?,starts_at=?,ends_at=?,capacity=?,room_id=?,version=version+1 WHERE shift_id=?",staff,batch,start,end,positive(m,"capacity"),id(m,"room_id"),id);
     }
     @Transactional public Map<String,Object> publish(long id) {
         role(Role.SCHEDULER);lock();var s=one("SELECT * FROM shift WHERE shift_id=? FOR UPDATE",id);
@@ -215,42 +221,62 @@ public class ClinicService {
         availableNurse(number(s,"staff_id"));
         var b=one("SELECT b.* FROM vaccine_batch b JOIN vaccine v ON v.vaccine_id=b.vaccine_id WHERE b.batch_id=? AND v.enabled=1 FOR UPDATE",s.get("batch_id"));
         check(dt(s,"starts_at").toLocalDate().isBefore(ld(b,"expiry_date")),"批次不能覆盖服务日期");validPrice(b,dt(s,"starts_at").toLocalDate());
-        check(count("SELECT COUNT(*) FROM shift WHERE status='PUBLISHED' AND starts_at<? AND ends_at>?",s.get("ends_at"),s.get("starts_at"))==0,"固定接种场所的班次时段冲突");
+        var room=rooms.requireConfigured(number(s,"room_id"),((Number)s.get("capacity")).intValue());
+        rooms.conflicts(id,number(s,"room_id"),number(s,"staff_id"),dt(s,"starts_at"),dt(s,"ends_at"));
         int capacity=((Number)s.get("capacity")).intValue();
         check(db.update("UPDATE vaccine_batch SET reserved_quantity=reserved_quantity+?,version=version+1 WHERE batch_id=? AND physical_quantity-reserved_quantity>=?",capacity,s.get("batch_id"),capacity)==1,"批次可用库存不足");
-        db.update("UPDATE shift SET status='PUBLISHED',service_category=?,vaccine_fee=?,service_fee=?,price_basis=?,price_region=?,price_valid_from=?,price_valid_to=?,version=version+1 WHERE shift_id=?",b.get("service_category"),b.get("vaccine_fee"),b.get("service_fee"),b.get("price_basis"),b.get("price_region"),b.get("price_valid_from"),b.get("price_valid_to"),id);
+        db.update("UPDATE shift SET status='PUBLISHED',service_category=?,vaccine_fee=?,service_fee=?,price_basis=?,price_region=?,price_valid_from=?,price_valid_to=?,room_code_snapshot=?,room_name_snapshot=?,room_location_snapshot=?,room_capacity_snapshot=?,version=version+1 WHERE shift_id=?",b.get("service_category"),b.get("vaccine_fee"),b.get("service_fee"),b.get("price_basis"),b.get("price_region"),b.get("price_valid_from"),b.get("price_valid_to"),room.get("code"),room.get("name"),room.get("location"),room.get("max_shift_capacity"),id);
         return one("SELECT * FROM shift WHERE shift_id=?",id);
     }
-    public List<Map<String,Object>> shifts() {
-        role(Role.RESIDENT,Role.SCHEDULER,Role.SUPER_ADMIN,Role.NURSE);
-        boolean resident=UserContext.role()==Role.RESIDENT;
-        String where=resident?" WHERE s.status='PUBLISHED' AND s.starts_at>? AND b.expiry_date>DATE(s.starts_at) AND b.expiry_date>? AND v.enabled=1 AND f.enabled=1 AND EXISTS(SELECT 1 FROM user_account u WHERE u.user_id=f.user_id AND u.enabled=1 AND u.role='NURSE')":UserContext.role()==Role.NURSE?" WHERE s.staff_id=?":"";
-        String sql="SELECT s.*,v.name vaccine_name,v.specification,b.batch_no,b.expiry_date,f.name staff_name,s.capacity-(SELECT COUNT(*) FROM appointment a WHERE a.shift_id=s.shift_id AND a.status NOT IN ('RESIDENT_CANCELLED','INSTITUTION_CANCELLED')) remaining FROM shift s JOIN vaccine_batch b ON b.batch_id=s.batch_id JOIN vaccine v ON v.vaccine_id=b.vaccine_id JOIN staff f ON f.staff_id=s.staff_id"+where+" ORDER BY s.starts_at DESC";
-        return resident?db.queryForList(sql,now(),today()):UserContext.role()==Role.NURSE?db.queryForList(sql,nurse()):db.queryForList(sql);
+    public List<Map<String,Object>> shifts(){return shifts(Map.of());}
+    public List<Map<String,Object>> shifts(Map<String,Object> m) {
+        role(Role.RESIDENT,Role.SCHEDULER,Role.SUPER_ADMIN,Role.NURSE);expiry.sweep();
+        boolean resident=UserContext.role()==Role.RESIDENT;var args=new ArrayList<Object>();
+        var sql=new StringBuilder("SELECT s.*,b.vaccine_id,v.name vaccine_name,v.specification,b.manufacturer,b.batch_no,b.expiry_date,f.name staff_name,COALESCE(s.room_code_snapshot,rm.code) room_code,COALESCE(s.room_name_snapshot,rm.name) room_name,COALESCE(s.room_location_snapshot,rm.location) room_location,s.capacity-(SELECT COUNT(*) FROM appointment a WHERE a.shift_id=s.shift_id AND a.status NOT IN ('RESIDENT_CANCELLED','INSTITUTION_CANCELLED','PAYMENT_EXPIRED')) remaining FROM shift s JOIN vaccine_batch b ON b.batch_id=s.batch_id JOIN vaccine v ON v.vaccine_id=b.vaccine_id JOIN staff f ON f.staff_id=s.staff_id JOIN vaccination_room rm ON rm.room_id=s.room_id WHERE 1=1");
+        if(resident){sql.append(" AND s.status='PUBLISHED' AND s.starts_at>? AND b.expiry_date>DATE(s.starts_at) AND b.expiry_date>? AND v.enabled=1 AND f.enabled=1 AND rm.enabled=1 AND EXISTS(SELECT 1 FROM user_account u WHERE u.user_id=f.user_id AND u.enabled=1 AND u.role='NURSE') AND s.price_valid_from<=? AND s.price_valid_to>=? AND DATE(s.starts_at) BETWEEN s.price_valid_from AND s.price_valid_to");args.add(now());args.add(today());args.add(today());args.add(today());}
+        if(UserContext.role()==Role.NURSE){sql.append(" AND s.staff_id=?");args.add(nurse());}
+        queryFilters(m,sql,args,false);sql.append(" ORDER BY s.starts_at DESC,s.shift_id");
+        var rows=db.queryForList(sql.toString(),args.toArray());if(!resident)return rows;
+        var safe=new ArrayList<Map<String,Object>>();
+        for(var row:rows){var out=new LinkedHashMap<String,Object>();for(String key:List.of("shift_id","vaccine_id","vaccine_name","specification","manufacturer","batch_no","expiry_date","staff_name","room_id","room_code","room_name","room_location","starts_at","ends_at","capacity","remaining","status","service_category","vaccine_fee","service_fee","price_basis","price_region"))out.put(key,row.get(key));safe.add(out);}return safe;
     }
-    @Transactional public Map<String,Object> book(Map<String,Object> m) {
+    void queryFilters(Map<String,Object> m,StringBuilder sql,List<Object> args,boolean appointments){
+        for(var filter:Map.of("vaccine_id","b.vaccine_id","room_id","s.room_id").entrySet())if(!optional(m,filter.getKey(),30).isBlank()){sql.append(" AND ").append(filter.getValue()).append("=?");args.add(id(m,filter.getKey()));}
+        String q=optional(m,"q",100);if(!q.isBlank()){sql.append(" AND (v.name LIKE ? OR v.specification LIKE ?)");args.add("%"+q+"%");args.add("%"+q+"%");}
+        String category=optional(m,"service_category",20);if(!category.isBlank()){check(Set.of("PROGRAM","NON_PROGRAM").contains(category),"服务类别无效");sql.append(" AND s.service_category=?");args.add(category);}
+        String from=optional(m,"from",10),to=optional(m,"to",10);LocalDate first=from.isBlank()?null:date(m,"from"),last=to.isBlank()?null:date(m,"to");if(first!=null&&last!=null)check(!last.isBefore(first),"日期范围无效");
+        if(first!=null){sql.append(" AND DATE(s.starts_at)>=?");args.add(first);}if(last!=null){sql.append(" AND DATE(s.starts_at)<=?");args.add(last);}
+        String status=optional(m,"status",30);if(!status.isBlank()){check((appointments?Set.of("BOOKED","COMPLETED","RESIDENT_CANCELLED","INSTITUTION_CANCELLED","NOT_VACCINATED","NO_SHOW","PAYMENT_EXPIRED"):Set.of("DRAFT","PUBLISHED","CANCELLED","ENDED")).contains(status),"状态无效");sql.append(appointments?" AND a.status=?":" AND s.status=?");args.add(status);}
+    }
+    public Map<String,Object> book(Map<String,Object> m) {
+        role(Role.RESIDENT);expiry.sweep();return new TransactionTemplate(transactions).execute(status->bookLocked(m));
+    }
+    private Map<String,Object> bookLocked(Map<String,Object> m) {
         role(Role.RESIDENT);lock();long resident=resident(),shift=id(m,"shift_id");String request=request(m);
         one("SELECT resident_id FROM resident WHERE resident_id=? FOR UPDATE",resident);
         var existing=db.queryForList("SELECT * FROM appointment WHERE request_key=?",request);
-        if(!existing.isEmpty()) {var a=existing.getFirst();check(number(a,"resident_id")==resident&&number(a,"shift_id")==shift,"请求号与原预约不一致");return a;}
+        if(!existing.isEmpty()) {var a=existing.getFirst();check(number(a,"resident_id")==resident&&number(a,"shift_id")==shift,"请求号与原预约不一致");expiry.expireLocked(number(a,"appointment_id"),now());return one("SELECT * FROM appointment WHERE appointment_id=?",a.get("appointment_id"));}
         check(Boolean.TRUE.equals(m.get("accept_payment_policy"))&&SimulatedPaymentService.POLICY.equals(m.get("payment_policy")),"请先阅读并确认20%模拟预付款及取消/爽约规则");
         var s=one("SELECT * FROM shift WHERE shift_id=? FOR UPDATE",shift);check("PUBLISHED".equals(s.get("status"))&&dt(s,"starts_at").isAfter(now()),"班次不可预约或已经开始");
+        expiry.expireShiftLocked(shift,now());
         var b=one("SELECT b.* FROM vaccine_batch b JOIN vaccine v ON v.vaccine_id=b.vaccine_id WHERE b.batch_id=? AND v.enabled=1",s.get("batch_id"));
         availableNurse(number(s,"staff_id"));
         check(today().isBefore(ld(b,"expiry_date"))&&dt(s,"starts_at").toLocalDate().isBefore(ld(b,"expiry_date")),"批次已失效");
         validPrice(s,dt(s,"starts_at").toLocalDate());
-        check(count("SELECT COUNT(*) FROM appointment a JOIN shift s ON s.shift_id=a.shift_id WHERE a.resident_id=? AND DATE(s.starts_at)=? AND a.status NOT IN ('RESIDENT_CANCELLED','INSTITUTION_CANCELLED')",resident,dt(s,"starts_at").toLocalDate())==0,"同一天已有未取消的预约记录");
-        check(count("SELECT COUNT(*) FROM appointment WHERE shift_id=? AND status NOT IN ('RESIDENT_CANCELLED','INSTITUTION_CANCELLED')",shift)<number(s,"capacity"),"班次名额已满");
+        check(count("SELECT COUNT(*) FROM appointment a JOIN shift s ON s.shift_id=a.shift_id WHERE a.resident_id=? AND DATE(s.starts_at)=? AND a.status NOT IN ('RESIDENT_CANCELLED','INSTITUTION_CANCELLED','PAYMENT_EXPIRED')",resident,dt(s,"starts_at").toLocalDate())==0,"同一天已有未取消的预约记录");
+        check(count("SELECT COUNT(*) FROM appointment WHERE shift_id=? AND status NOT IN ('RESIDENT_CANCELLED','INSTITUTION_CANCELLED','PAYMENT_EXPIRED')",shift)<number(s,"capacity"),"班次名额已满");
         long id=insert("INSERT INTO appointment(appointment_no,resident_id,shift_id,request_key) VALUES(?,?,?,?)",uuid("A"),resident,shift,request);
-        simulated.createCharge(id,s,actor());
+        rooms.requireOpen(number(s,"room_id"));
+        simulated.createCharge(id,s,actor());expiry.assignDeadline(id,dt(s,"starts_at"));
         return one("SELECT * FROM appointment WHERE appointment_id=?",id);
     }
-    @Transactional public Map<String,Object> prepay(long id,Map<String,Object> m) {
-        role(Role.RESIDENT);lock();var a=lockedAppointment(id);check(number(a,"resident_id")==resident(),"只能支付本人预约");
-        var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));
-        check("PUBLISHED".equals(s.get("status"))&&dt(s,"starts_at").isAfter(now()),"班次已开始或关闭，不能支付预付款");
-        paymentResources(s);
-        validPrice(s,dt(s,"starts_at").toLocalDate());return simulated.payDeposit(a,actor(),request(m));
+    public Map<String,Object> prepay(long id,Map<String,Object> m) {
+        role(Role.RESIDENT);long residentId=resident();
+        return expiry.pay(id,residentId,at->{
+            var a=lockedAppointment(id);var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));
+            check("PUBLISHED".equals(s.get("status"))&&dt(s,"starts_at").isAfter(at),"班次已开始或关闭，不能支付预付款");
+            paymentResources(s);validPrice(s,dt(s,"starts_at").toLocalDate());return simulated.payDeposit(a,actor(),request(m));
+        });
     }
     @Transactional public Map<String,Object> simulateBalance(long id,Map<String,Object> m) {
         role(Role.RESIDENT,Role.SCHEDULER);lock();var a=lockedAppointment(id);
@@ -258,20 +284,28 @@ public class ClinicService {
         var s=activeClinical(a);paymentResources(s);return simulated.payBalance(a,actor(),request(m));
     }
     void paymentResources(Map<String,Object> shift) {
+        rooms.requireOpen(number(shift,"room_id"));
         availableNurse(number(shift,"staff_id"));
         var b=one("SELECT b.* FROM vaccine_batch b JOIN vaccine v ON v.vaccine_id=b.vaccine_id WHERE b.batch_id=? AND v.enabled=1",shift.get("batch_id"));
         check(today().isBefore(ld(b,"expiry_date"))&&dt(shift,"starts_at").toLocalDate().isBefore(ld(b,"expiry_date")),"批次已失效或不能覆盖服务日期");
     }
-    @Transactional public Map<String,Object> cancellationQuote(long id) {
+    public Map<String,Object> cancellationQuote(long id) {
+        role(Role.RESIDENT);expiry.sweep();return new TransactionTemplate(transactions).execute(status->quoteLocked(id));
+    }
+    private Map<String,Object> quoteLocked(long id) {
         role(Role.RESIDENT);lock();var a=lockedAppointment(id);check(number(a,"resident_id")==resident(),"只能查询本人预约");
-        var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));return simulated.quote(a,dt(s,"starts_at"),now());
+        expiry.expireLocked(id,now());a=lockedAppointment(id);var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));return simulated.quote(a,dt(s,"starts_at"),now());
     }
     Map<String,Object> lockedAppointment(long id) {
         var a=one("SELECT * FROM appointment WHERE appointment_id=? FOR UPDATE",id);
         one("SELECT * FROM shift WHERE shift_id=? FOR UPDATE",a.get("shift_id"));return a;
     }
-    @Transactional public void cancel(long id,Map<String,Object> m) {
+    public void cancel(long id,Map<String,Object> m) {
+        role(Role.RESIDENT);expiry.sweep();new TransactionTemplate(transactions).executeWithoutResult(status->cancelLocked(id,m));
+    }
+    private void cancelLocked(long id,Map<String,Object> m) {
         role(Role.RESIDENT);lock();var a=lockedAppointment(id);check(number(a,"resident_id")==resident(),"只能取消本人预约");
+        if(expiry.expireLocked(id,now()))return;
         if("RESIDENT_CANCELLED".equals(a.get("status")))return;
         check("BOOKED".equals(a.get("status")),"仅已预约记录可取消");
         var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));check(dt(s,"starts_at").isAfter(now()),"开始后不能自助取消");
@@ -287,14 +321,16 @@ public class ClinicService {
         if(c!=null&&SimulatedPaymentService.prepaid(c)) {
             var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));simulated.settle(a,c,status,reason,dt(s,"starts_at"),at,actor());
         }
-        db.update("UPDATE appointment SET status=?,cancel_reason=?,result_at=?,operator_id=? WHERE appointment_id=?",status,reason,at,actor(),a.get("appointment_id"));
+        db.update("UPDATE appointment SET status=?,cancel_reason=?,result_at=?,operator_id=?,termination_source='USER' WHERE appointment_id=?",status,reason,at,actor(),a.get("appointment_id"));
         if(c!=null&&SimulatedPaymentService.prepaid(c))return;
         db.update("UPDATE charge_order SET status=CASE WHEN status='PAID' THEN 'REFUND_PENDING' ELSE 'VOID' END,refund_reason=?,updated_by=?,updated_at=? WHERE appointment_id=? AND status IN ('PAID','PENDING','FREE')",reason,actor(),now(),a.get("appointment_id"));
     }
-    public List<Map<String,Object>> appointments() {
-        role(Role.RESIDENT,Role.SCHEDULER,Role.SUPER_ADMIN,Role.NURSE);
-        if(UserContext.role()==Role.NURSE)return db.queryForList(APPOINTMENTS+" WHERE s.staff_id=? ORDER BY a.appointment_id DESC",nurse());
-        return UserContext.role()==Role.RESIDENT?db.queryForList(APPOINTMENTS+" WHERE r.user_id=? ORDER BY a.appointment_id DESC",actor()):db.queryForList(APPOINTMENTS+" ORDER BY a.appointment_id DESC");
+    public List<Map<String,Object>> appointments(){return appointments(Map.of());}
+    public List<Map<String,Object>> appointments(Map<String,Object> m) {
+        role(Role.RESIDENT,Role.SCHEDULER,Role.SUPER_ADMIN,Role.NURSE);expiry.sweep();var sql=new StringBuilder(APPOINTMENTS+" WHERE 1=1");var args=new ArrayList<Object>();
+        if(UserContext.role()==Role.NURSE){sql.append(" AND s.staff_id=?");args.add(nurse());}
+        if(UserContext.role()==Role.RESIDENT){sql.append(" AND r.user_id=?");args.add(actor());}
+        queryFilters(m,sql,args,true);sql.append(" ORDER BY a.appointment_id DESC");return db.queryForList(sql.toString(),args.toArray());
     }
     @Transactional public void precheck(long id,Map<String,Object> m) {
         role(Role.SCHEDULER,Role.NURSE);lock();var a=lockedAppointment(id);activeClinical(a);
@@ -310,7 +346,8 @@ public class ClinicService {
         if("FAIL".equals(result))terminal(a,"NOT_VACCINATED",text(m,"reason",500));
     }
     Map<String,Object> activeClinical(Map<String,Object> a) {
-        check("BOOKED".equals(a.get("status")),"预约已为终态");var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));
+        check(a.get("payment_deadline")==null||now().isBefore(dt(a,"payment_deadline"))||count("SELECT COUNT(*) FROM charge_order WHERE appointment_id=? AND payment_policy=? AND status='PREPAY_PENDING'",a.get("appointment_id"),SimulatedPaymentService.POLICY)==0,"预付款已超时，不能登记现场服务，请刷新预约状态");
+        check("BOOKED".equals(a.get("status")),"预约已为终态");var s=one("SELECT * FROM shift WHERE shift_id=?",a.get("shift_id"));rooms.requireOpen(number(s,"room_id"));
         check("PUBLISHED".equals(s.get("status"))&&!now().isBefore(dt(s,"starts_at")),"尚未开始或班次已关闭");return s;
     }
     @Transactional public Map<String,Object> charge(long id) {
@@ -327,14 +364,14 @@ public class ClinicService {
         var existing=db.queryForList("SELECT * FROM vaccination_record WHERE appointment_id=?",id);if(!existing.isEmpty())return existing.getFirst();
         var s=activeClinical(a);check("PASS".equals(a.get("precheck_result")),"核查未通过");
         var c=one("SELECT * FROM charge_order WHERE appointment_id=? FOR UPDATE",id);check(Set.of("PAID","FREE").contains(c.get("status")),"尚未收款或收费单已作废/退款");
-        LocalDateTime actual=time(m,"actual_time");futureOrNow(actual);check(!actual.isBefore(dt(s,"starts_at")),"接种时间早于班次开始");
+        LocalDateTime actual=time(m,"actual_time");futureOrNow(actual);check(!actual.isBefore(dt(s,"starts_at"))&&actual.isBefore(dt(s,"ends_at")),"实际接种时间必须在班次起止时段内");
         long staff=nurse();if(m.get("staff_id")!=null)check(id(m,"staff_id")==staff,"不能冒用其他护士身份");check(staff==number(s,"staff_id"),"实际接种人员须与班次一致");availableNurse(staff);
         var b=one("SELECT b.* FROM vaccine_batch b JOIN vaccine v ON v.vaccine_id=b.vaccine_id WHERE b.batch_id=? AND v.enabled=1 FOR UPDATE",s.get("batch_id"));
         check(today().isBefore(ld(b,"expiry_date"))&&actual.toLocalDate().isBefore(ld(b,"expiry_date")),"批次已失效");
         long record=insert("INSERT INTO vaccination_record(appointment_id,staff_id,batch_id,charge_id,actual_time,trace_code,operator_id,vaccination_site,administration_route,dose_description,vaccination_notes) VALUES(?,?,?,?,?,?,?,?,?,?,?)",id,staff,s.get("batch_id"),c.get("charge_id"),actual,text(m,"trace_code",200),actor(),text(m,"vaccination_site",100),text(m,"administration_route",100),text(m,"dose_description",100),optional(m,"vaccination_notes",500));
         check(db.update("UPDATE vaccine_batch SET physical_quantity=physical_quantity-1,reserved_quantity=reserved_quantity-1,version=version+1 WHERE batch_id=? AND physical_quantity>0 AND reserved_quantity>0",s.get("batch_id"))==1,"库存或预留异常");
         insert("INSERT INTO inventory_transaction(batch_id,type,quantity,record_id,actor_id,occurred_at) VALUES(?,'CONSUMPTION',1,?,?,?)",s.get("batch_id"),record,actor(),actual);
-        db.update("UPDATE appointment SET status='COMPLETED',result_at=?,operator_id=? WHERE appointment_id=?",now(),actor(),id);
+        db.update("UPDATE appointment SET status='COMPLETED',result_at=?,operator_id=?,termination_source='USER' WHERE appointment_id=?",now(),actor(),id);
         db.update("UPDATE charge_order SET final_receivable=receivable,settled_at=? WHERE charge_id=? AND payment_policy=?",now(),c.get("charge_id"),SimulatedPaymentService.POLICY);
         return one("SELECT * FROM vaccination_record WHERE record_id=?",record);
     }
@@ -346,7 +383,10 @@ public class ClinicService {
         check(!start.isBefore(dt(r,"actual_time"))&&!end.isBefore(start.plusMinutes(30)),"留观起止须在接种后且至少30分钟");
         db.update("UPDATE vaccination_record SET observation_start=?,observation_end=?,observation_result=?,abnormal_ref=? WHERE record_id=?",start,end,text(m,"observation_result",500),optional(m,"abnormal_ref",500),record);
     }
-    @Transactional public void close(long id,Map<String,Object> m,boolean cancel) {
+    public void close(long id,Map<String,Object> m,boolean cancel) {
+        role(Role.SCHEDULER);expiry.sweep();new TransactionTemplate(transactions).executeWithoutResult(status->closeLocked(id,m,cancel));
+    }
+    private void closeLocked(long id,Map<String,Object> m,boolean cancel) {
         role(Role.SCHEDULER);lock();var s=one("SELECT * FROM shift WHERE shift_id=? FOR UPDATE",id);String target=cancel?"CANCELLED":"ENDED";
         if(target.equals(s.get("status")))return;check("PUBLISHED".equals(s.get("status")),"仅已发布班次可关闭");
         check(cancel?dt(s,"starts_at").isAfter(now()):!now().isBefore(dt(s,"ends_at")),cancel?"开始后不能取消班次":"尚未到班次结束时间");
@@ -356,7 +396,7 @@ public class ClinicService {
         long completed=count("SELECT COUNT(*) FROM appointment WHERE shift_id=? AND status='COMPLETED'",id);
         long release=number(s,"capacity")-completed;
         check(db.update("UPDATE vaccine_batch SET reserved_quantity=reserved_quantity-?,version=version+1 WHERE batch_id=? AND reserved_quantity>=?",release,s.get("batch_id"),release)==1,"预留量异常");
-        for(var a:db.queryForList("SELECT * FROM appointment WHERE shift_id=? AND status='BOOKED' FOR UPDATE",id))terminal(a,cancel?"INSTITUTION_CANCELLED":"NO_SHOW",reason);
+        for(var a:db.queryForList("SELECT * FROM appointment WHERE shift_id=? AND status='BOOKED' FOR UPDATE",id))if(!expiry.expireLocked(number(a,"appointment_id"),now()))terminal(a,cancel?"INSTITUTION_CANCELLED":"NO_SHOW",reason);
         db.update("UPDATE shift SET status=?,cancel_reason=?,closed_by=?,closed_at=?,version=version+1 WHERE shift_id=?",target,cancel?reason:null,actor(),now(),id);
     }
 
@@ -400,7 +440,7 @@ public class ClinicService {
     public List<Map<String,Object>> ledger() {role(Role.SUPER_ADMIN,Role.PURCHASER);return db.queryForList("SELECT t.* FROM inventory_transaction t ORDER BY transaction_id DESC");}
 
     public Map<String,Object> finance(Map<String,Object> m) {
-        role(Role.SUPER_ADMIN);LocalDate from=date(m,"from"),to=date(m,"to");check(!to.isBefore(from),"日期范围无效");
+        role(Role.SUPER_ADMIN);expiry.sweep();LocalDate from=date(m,"from"),to=date(m,"to");check(!to.isBefore(from),"日期范围无效");
         Long vaccine=m.get("vaccine_id")==null||m.get("vaccine_id").toString().isBlank()?null:id(m,"vaccine_id");
         Long batch=m.get("batch_id")==null||m.get("batch_id").toString().isBlank()?null:id(m,"batch_id");
         String filter=" AND (? IS NULL OR b.vaccine_id=?) AND (? IS NULL OR b.batch_id=?)";

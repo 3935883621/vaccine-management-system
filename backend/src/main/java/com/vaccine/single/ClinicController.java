@@ -13,6 +13,15 @@ public class ClinicController {
     private final ClinicService service;
     private final SingleSettings settings;
     private final SingleSchema schema;
+    private final RoomService rooms;
+    private final ResidentVaccineService catalogue;
+    @GetMapping("/rooms") public Result<?> rooms(){return Result.ok(rooms.list());}
+    @PostMapping("/rooms") public Result<?> room(@RequestBody Map<String,Object> m){return Result.ok(rooms.create(m));}
+    @PutMapping("/rooms/{id}") public Result<?> room(@PathVariable long id,@RequestBody Map<String,Object> m){rooms.update(id,m);return Result.ok();}
+    @PutMapping("/rooms/{id}/enabled") public Result<?> roomEnabled(@PathVariable long id,@RequestBody Map<String,Object> m){rooms.enabled(id,m);return Result.ok();}
+    @GetMapping("/rooms/availability") public Result<?> roomAvailability(@RequestParam Map<String,Object> m){return Result.ok(rooms.availability(m));}
+    @GetMapping("/resident/vaccines") public Result<?> residentVaccines(@RequestParam Map<String,Object> m){return Result.ok(catalogue.list(m));}
+    @GetMapping("/resident/vaccines/{id}") public Result<?> residentVaccine(@PathVariable long id,@RequestParam Map<String,Object> m){return Result.ok(catalogue.detail(id,m));}
     @GetMapping("/ping") public Result<?> ping() {
         if(!schema.ready()) throw new com.vaccine.common.BusinessException(503,"数据初始化中");
         return Result.ok(Map.of("version","1.3","mode","single-institution"));
@@ -42,14 +51,14 @@ public class ClinicController {
     @GetMapping("/receipts") public Result<?> receipts() {return Result.ok(service.receipts());}
     @PostMapping("/receipts") public Result<?> receipt(@RequestBody Map<String,Object> m) {return Result.ok(service.receipt(m));}
     @PostMapping("/receipts/{id}/payment") public Result<?> payment(@PathVariable long id,@RequestBody Map<String,Object> m) {return Result.ok(service.payReceipt(id,m));}
-    @GetMapping("/shifts") public Result<?> shifts() {return Result.ok(service.shifts());}
+    @GetMapping("/shifts") public Result<?> shifts(@RequestParam Map<String,Object> m) {return Result.ok(service.shifts(m));}
     @PostMapping("/shifts") public Result<?> draft(@RequestBody Map<String,Object> m) {return Result.ok(service.draft(m));}
     @DeleteMapping("/shifts/{id}") public Result<?> deleteDraft(@PathVariable long id) {service.deleteDraft(id);return Result.ok();}
     @PutMapping("/shifts/{id}") public Result<?> updateDraft(@PathVariable long id,@RequestBody Map<String,Object> m) {service.updateDraft(id,m);return Result.ok();}
     @PostMapping("/shifts/{id}/publish") public Result<?> publish(@PathVariable long id) {return Result.ok(service.publish(id));}
     @PostMapping("/shifts/{id}/cancel") public Result<?> cancelShift(@PathVariable long id,@RequestBody Map<String,Object> m) {service.close(id,m,true);return Result.ok();}
     @PostMapping("/shifts/{id}/end") public Result<?> end(@PathVariable long id,@RequestBody Map<String,Object> m) {service.close(id,m,false);return Result.ok();}
-    @GetMapping("/appointments") public Result<?> appointments() {return Result.ok(service.appointments());}
+    @GetMapping("/appointments") public Result<?> appointments(@RequestParam Map<String,Object> m) {return Result.ok(service.appointments(m));}
     @PostMapping("/appointments") public Result<?> book(@RequestBody Map<String,Object> m) {return Result.ok(service.book(m));}
     @PostMapping("/appointments/{id}/prepay") public Result<?> prepay(@PathVariable long id,@RequestBody Map<String,Object> m) {return Result.ok(service.prepay(id,m));}
     @PostMapping("/appointments/{id}/simulate-balance") public Result<?> balance(@PathVariable long id,@RequestBody Map<String,Object> m) {return Result.ok(service.simulateBalance(id,m));}

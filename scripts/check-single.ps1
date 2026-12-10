@@ -16,6 +16,12 @@ try {
     $sql=@'
 SELECT 'table_count',COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE();
 SELECT 'trigger_count',COUNT(*) FROM information_schema.triggers WHERE trigger_schema=DATABASE();
+SELECT 'room_reference_mismatches',COUNT(*) FROM shift s LEFT JOIN vaccination_room r ON r.room_id=s.room_id WHERE r.room_id IS NULL OR (s.status<>'DRAFT' AND (s.room_code_snapshot IS NULL OR s.room_name_snapshot IS NULL OR s.room_location_snapshot IS NULL));
+SELECT 'room_overlap_mismatches',COUNT(*) FROM shift a JOIN shift b ON a.shift_id<b.shift_id AND a.room_id=b.room_id AND a.status IN ('PUBLISHED','ENDED') AND b.status IN ('PUBLISHED','ENDED') AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at;
+SELECT 'nurse_overlap_mismatches',COUNT(*) FROM shift a JOIN shift b ON a.shift_id<b.shift_id AND a.staff_id=b.staff_id AND a.status IN ('PUBLISHED','ENDED') AND b.status IN ('PUBLISHED','ENDED') AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at;
+SELECT 'room_capacity_mismatches',COUNT(*) FROM shift s JOIN vaccination_room r ON r.room_id=s.room_id WHERE s.status='PUBLISHED' AND r.max_shift_capacity IS NOT NULL AND (r.enabled<>1 OR s.capacity>r.max_shift_capacity);
+SELECT 'rooms_pending_configuration',COUNT(*) FROM vaccination_room WHERE max_shift_capacity IS NULL;
+SELECT 'expired_payment_mismatches',COUNT(*) FROM appointment a LEFT JOIN charge_order c ON c.appointment_id=a.appointment_id WHERE a.status='PAYMENT_EXPIRED' AND (c.charge_id IS NULL OR c.status<>'VOID' OR c.final_receivable<>0 OR c.updated_source<>'SYSTEM_TIMEOUT' OR a.operator_id IS NOT NULL OR EXISTS(SELECT 1 FROM money_transaction m WHERE m.charge_id=c.charge_id));
 SELECT 'super_admin_count',COUNT(*) FROM user_account WHERE role='SUPER_ADMIN';
 SELECT 'enabled_super_admin_count',COUNT(*) FROM user_account WHERE role='SUPER_ADMIN' AND enabled=1;
 SELECT 'inventory_mismatches',COUNT(*) FROM vaccine_batch b WHERE b.physical_quantity<>COALESCE((SELECT SUM(CASE WHEN t.type='RECEIPT' THEN t.quantity ELSE -t.quantity END) FROM inventory_transaction t WHERE t.batch_id=b.batch_id),0) OR b.reserved_quantity<0 OR b.reserved_quantity>b.physical_quantity;
@@ -39,6 +45,6 @@ SELECT 'resident_cancelled_count',COUNT(*) FROM appointment WHERE status='RESIDE
     $result=[ordered]@{database=$database;sampled_at=(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')}
     foreach($line in $lines){$parts=$line -split "`t";$result[$parts[0]]=[long]$parts[1]}
     $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtime 'single-check.json') -Encoding UTF8
-    if($result.table_count -ne 12 -or $result.trigger_count -ne 0 -or $result.super_admin_count -ne 1 -or $result.enabled_super_admin_count -ne 1 -or $result.inventory_mismatches -ne 0 -or $result.reservation_mismatches -ne 0 -or $result.charge_money_mismatches -ne 0){throw '新库结构、唯一超管或库存/金额对账存在不一致'}
+    if($result.table_count -ne 13 -or $result.trigger_count -ne 0 -or $result.super_admin_count -ne 1 -or $result.enabled_super_admin_count -ne 1 -or $result.inventory_mismatches -ne 0 -or $result.reservation_mismatches -ne 0 -or $result.charge_money_mismatches -ne 0 -or $result.room_reference_mismatches -ne 0 -or $result.room_overlap_mismatches -ne 0 -or $result.nurse_overlap_mismatches -ne 0 -or $result.room_capacity_mismatches -ne 0 -or $result.expired_payment_mismatches -ne 0){throw '结构、超管、接种室、过期状态或库存金额对账存在不一致'}
     $result | ConvertTo-Json -Compress
 } finally {Remove-Item -LiteralPath $clientFile -ErrorAction SilentlyContinue}

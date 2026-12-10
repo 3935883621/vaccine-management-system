@@ -16,7 +16,7 @@ import static com.vaccine.single.Rules.*;
 @Transactional(propagation=Propagation.MANDATORY)
 public class SimulatedPaymentService {
     static final String POLICY="SIMULATED_20PCT_24H_V1";
-    static final String TERMS="模拟付款：预约总费用20%预付，现场核查通过后支付80%尾款；提前至少24小时取消全退，不足24小时取消或爽约不退预付款；机构取消、核查不通过及现场未接种全退；免费服务不收款。";
+    static final String TERMS="模拟付款：预约总费用20%预付，须在预约所示支付期限内付款，超时自动失效；现场核查通过后支付80%尾款；提前至少24小时取消全退，不足24小时取消或爽约不退预付款；机构取消、核查不通过及现场未接种全退；免费服务不收款。";
     private final JdbcTemplate db;
     private final DemoClock clock;
     LocalDateTime now() {return clock.now();}

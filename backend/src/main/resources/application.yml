@@ -34,3 +34,5 @@ jwt:
 single:
   runtime-dir: ${VACCINE_RUNTIME_DIR:../.runtime}
   demo-clock-enabled: ${VACCINE_DEMO_CLOCK_ENABLED:true}
+  prepay-timeout-minutes: 15
+  expiry-scan-ms: 5000

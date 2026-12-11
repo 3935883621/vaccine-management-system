@@ -113,7 +113,7 @@ COMMIT;
     if(-not $ready){throw '后端未准备完成，请查看.logs/backend.log'}
     $env:VACCINE_DEMO_ADMIN_USERNAME=$adminUsername;$env:VACCINE_DEMO_ADMIN_PASSWORD=$AdminPassword
     & node (Join-Path $PSScriptRoot 'seed-current-demo.cjs')
-    if($LASTEXITCODE -ne 0){throw "演示数据构建失败；原数据可从$backupDir恢复"}
+    if($LASTEXITCODE -ne 0){throw "演示数据构建失败；原数据可从${backupDir}恢复"}
     & (Join-Path $PSScriptRoot 'check-single.ps1')
     Write-Output "新版演示数据已重建；原数据备份：$backupDir"
 } finally {

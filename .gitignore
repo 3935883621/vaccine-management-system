@@ -20,3 +20,7 @@ dist/
 /tmp/
 /.report-work/
 /.work/
+
+# Python validation caches
+__pycache__/
+*.pyc

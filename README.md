@@ -1,6 +1,6 @@
 # 单机构多接种室疫苗预约与库存管理系统
 
-跨电脑部署：已提供`compose.yaml`、前后端Dockerfile及Nginx配置，参见[Docker部署指南](deploy/docker/部署指南.md)。Docker使用独立MySQL与持久化运行卷，不需要复制本机Java/Node环境。
+跨电脑部署：只下载一个`compose.yaml`，运行`docker compose up -d`即可拉取前后端镜像并自动生成数据库密码、JWT密钥和初始超管密码，无需源码、.env或本机Java/Node环境。镜像支持amd64/arm64，参见[单文件Docker部署指南](deploy/docker/部署指南.md)。
 
 按[简化实施计划v1.2](.dev_docs/开发说明/简化项目实施计划报告_v1.2_固定地点八业务实体五角色_2026-12-11.md)为基线，按照[多接种室单服务位置E-R图](.dev_docs/报告/V1.4_多接种室单服务位置_ER图说明.md)扩展实现。Java 25、Spring Boot、Vue 3、Element Plus、MySQL、BCrypt与JWT；当前入口只装配com.vaccine.simple，独立数据库vaccine_simple_v1。
 

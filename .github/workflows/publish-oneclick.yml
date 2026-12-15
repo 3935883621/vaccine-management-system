@@ -1,0 +1,88 @@
+name: Publish and verify one-file Docker deployment
+
+on:
+  push:
+    branches: [main, codex/current-demo-v2-reset]
+    paths:
+      - .github/workflows/publish-oneclick.yml
+      - backend/**
+      - frontend/**
+      - deploy/docker/**
+      - compose.yaml
+      - compose.build.yaml
+      - server.config.json
+      - scripts/test-docker-secrets.py
+      - scripts/verify-docker-deployment.py
+      - scripts/verify-public-images.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: oneclick-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test credential initializer
+        run: python3 scripts/test-docker-secrets.py
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/docker/${{ matrix.target }}.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/3935883621/vaccine-management-system-${{ matrix.target }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  verify-and-promote:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify a fresh one-file deployment and persistent restart
+        env:
+          BACKEND_IMAGE: ghcr.io/3935883621/vaccine-management-system-backend:sha-${{ github.sha }}
+          FRONTEND_IMAGE: ghcr.io/3935883621/vaccine-management-system-frontend:sha-${{ github.sha }}
+        run: python3 scripts/verify-docker-deployment.py
+      - name: Promote only verified multi-platform images
+        run: |
+          for component in backend frontend; do
+            docker buildx imagetools create \
+              --tag "ghcr.io/3935883621/vaccine-management-system-${component}:oneclick-v1" \
+              "ghcr.io/3935883621/vaccine-management-system-${component}:sha-${GITHUB_SHA}"
+          done
+      - name: Verify anonymous public pulls for both architectures
+        run: python3 scripts/verify-public-images.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oneclick-compose-and-verification
+          include-hidden-files: true
+          path: |
+            compose.yaml
+            .runtime/docker-smoke-report.json

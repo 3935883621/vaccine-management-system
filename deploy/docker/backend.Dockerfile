@@ -1,10 +1,13 @@
-FROM maven:3-eclipse-temurin-25-noble AS build
+FROM --platform=$BUILDPLATFORM maven:3-eclipse-temurin-25-noble AS build
 WORKDIR /build
 COPY backend/pom.xml ./pom.xml
 COPY backend/src ./src
-RUN mvn -B -DskipTests package
+# Runtime credentials are imported from the mounted config tree, never baked into images.
+RUN sed -i 's/^    username: .*/    username: ${MYSQL_USER:vaccine}/; s/^    password: .*/    password: ${MYSQL_PASSWORD:}/; s/^  secret: .*/  secret: ${JWT_SECRET:}/' src/main/resources/application.yml \
+    && mvn -B -DskipTests package
 
 FROM eclipse-temurin:25-jre-noble
+LABEL org.opencontainers.image.source="https://github.com/3935883621/vaccine-management-system"
 WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \

@@ -9,13 +9,13 @@ const serverConfig = JSON.parse(
   readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../server.config.json'), 'utf-8'),
 )
 
-// Local development only. Passwords stay in the ignored server-side runtime file.
+// Local development only. Return selected demo credentials for explicit form filling.
 function demoLogin() {
-  const accountsPath = resolve(dirname(fileURLToPath(import.meta.url)), '../.runtime/demo-accounts.json')
+  const accountsPath = resolve(dirname(fileURLToPath(import.meta.url)), '../.runtime/simple/demo-accounts.json')
   const readAccounts = () => {
     try { return JSON.parse(readFileSync(accountsPath, 'utf-8').replace(/^\uFEFF/, '')) } catch { return [] }
   }
-  const labels = { SUPER_ADMIN: '超级管理员', SCHEDULER: '排班人员', PURCHASER: '采购人员', STAFF_MANAGER: '护士信息管理员', NURSE: '接种护士', RESIDENT: '居民' }
+  const labels = { SUPER_ADMIN: '超级管理员', SCHEDULER: '排班员', WAREHOUSE_ADMIN: '仓库管理员', NURSE: '接种护士', RESIDENT: '居民' }
   const selectedAccounts = () => Object.keys(labels).flatMap(role => {
     const account = readAccounts().find(item => item.role === role)
     return account ? [{ ...account, label: labels[role] }] : []
@@ -37,7 +37,7 @@ function demoLogin() {
         if (request.method === 'GET' && request.url === '/accounts') {
           return reply(200, { code: 200, data: selectedAccounts().map(({ username, role, label }) => ({ username, role, label })) })
         }
-        if (request.method !== 'POST' || request.url !== '/login') return reply(404, { code: 404, message: '接口不存在' })
+        if (request.method !== 'POST' || request.url !== '/credentials') return reply(404, { code: 404, message: '接口不存在' })
         try {
           let body = ''
           for await (const chunk of request) {
@@ -47,17 +47,8 @@ function demoLogin() {
           const { username } = JSON.parse(body)
           const account = selectedAccounts().find(item => item.username === username)
           if (!account) return reply(404, { code: 404, message: '测试账号不可用' })
-          const result = await fetch(`http://localhost:${serverConfig.backend.port}/api/auth/login`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: account.username, password: account.password }),
-            signal: AbortSignal.timeout(10000),
-          })
-          const payload = await result.json()
-          if (result.ok && (payload.data?.role !== account.role || payload.data?.username !== account.username)) {
-            return reply(403, { code: 403, message: '测试账号角色已变更' })
-          }
-          reply(result.status, payload)
-        } catch { reply(503, { code: 503, message: '测试登录暂不可用，请稍后重试' }) }
+          reply(200, { code: 200, data: { username: account.username, password: account.password } })
+        } catch { reply(400, { code: 400, message: '测试账号填入失败，请重试' }) }
       })
     },
   }

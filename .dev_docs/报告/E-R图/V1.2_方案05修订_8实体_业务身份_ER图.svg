@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2330" height="1123" viewBox="0 0 2330 1123">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="324.71,605.00 390.00,575.00 440.00,575.00" fill="none" stroke="white" stroke-width="8"/><polyline points="324.71,605.00 390.00,575.00 440.00,575.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="610.00,575.00 660.00,575.00 710.00,575.00" fill="none" stroke="white" stroke-width="8"/><polyline points="610.00,575.00 660.00,575.00 710.00,575.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="318.06,715.00 390.00,750.00 525.00,750.00 660.00,750.00 845.00,750.00 1030.00,750.00 1080.00,750.00" fill="none" stroke="white" stroke-width="8"/><polyline points="318.06,715.00 390.00,750.00 525.00,750.00 660.00,750.00 845.00,750.00 1030.00,750.00 1080.00,750.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1250.00,750.00 1300.00,750.00 1371.94,785.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1250.00,750.00 1300.00,750.00 1371.94,785.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="874.07,630.00 1030.00,925.00 1080.00,925.00" fill="none" stroke="white" stroke-width="8"/><polyline points="874.07,630.00 1030.00,925.00 1080.00,925.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1250.00,925.00 1300.00,925.00 1365.29,895.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1250.00,925.00 1300.00,925.00 1365.29,895.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="980.00,215.00 1030.00,215.00 1080.00,215.00" fill="none" stroke="white" stroke-width="8"/><polyline points="980.00,215.00 1030.00,215.00 1080.00,215.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1250.00,215.00 1300.00,215.00 1428.47,340.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1250.00,215.00 1300.00,215.00 1428.47,340.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="980.00,395.00 1030.00,395.00 1080.00,395.00" fill="none" stroke="white" stroke-width="8"/><polyline points="980.00,395.00 1030.00,395.00 1080.00,395.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1250.00,395.00 1300.00,395.00 1350.00,395.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1250.00,395.00 1300.00,395.00 1350.00,395.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="980.00,575.00 1030.00,575.00 1080.00,575.00" fill="none" stroke="white" stroke-width="8"/><polyline points="980.00,575.00 1030.00,575.00 1080.00,575.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1250.00,575.00 1335.00,575.00 1335.00,450.00 1428.47,450.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1250.00,575.00 1335.00,575.00 1335.00,450.00 1428.47,450.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1620.00,395.00 1670.00,395.00 1720.00,395.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1620.00,395.00 1670.00,395.00 1720.00,395.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1890.00,395.00 1940.00,395.00 2011.94,430.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1890.00,395.00 1940.00,395.00 2011.94,430.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1620.00,575.00 1670.00,575.00 1720.00,575.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1620.00,575.00 1670.00,575.00 1720.00,575.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<polyline points="1890.00,575.00 1940.00,575.00 2011.94,540.00" fill="none" stroke="white" stroke-width="8"/><polyline points="1890.00,575.00 1940.00,575.00 2011.94,540.00" fill="none" stroke="#6C8DA5" stroke-width="2"/>
+<rect x="1350.0" y="520.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="1485" y="575" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">居民</text>
+<rect x="710.0" y="340.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="845" y="395" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">护士</text>
+<rect x="710.0" y="160.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="845" y="215" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">排班员</text>
+<rect x="70.0" y="605.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="205" y="660" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">仓库管理员</text>
+<rect x="1350.0" y="340.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="1485" y="395" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">排班</text>
+<rect x="1350.0" y="785.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="1485" y="840" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">入库</text>
+<rect x="710.0" y="520.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="845" y="575" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">疫苗</text>
+<rect x="1990.0" y="430.0" width="270" height="110" fill="#4FB2BD" stroke="#308F99" stroke-width="2"/>
+<text x="2125" y="485" fill="white" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">预约</text>
+<polygon points="440.0,575 525,522.5 610.0,575 525,627.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="525" y="575" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">维护</text>
+<polygon points="1080.0,750 1165,697.5 1250.0,750 1165,802.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1165" y="750" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">登记</text>
+<polygon points="1080.0,925 1165,872.5 1250.0,925 1165,977.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1165" y="925" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">对应</text>
+<polygon points="1080.0,215 1165,162.5 1250.0,215 1165,267.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1165" y="215" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">安排</text>
+<polygon points="1080.0,395 1165,342.5 1250.0,395 1165,447.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1165" y="395" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">执行</text>
+<polygon points="1080.0,575 1165,522.5 1250.0,575 1165,627.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1165" y="575" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">提供</text>
+<polygon points="1720.0,395 1805,342.5 1890.0,395 1805,447.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1805" y="395" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">承接</text>
+<polygon points="1720.0,575 1805,522.5 1890.0,575 1805,627.5" fill="#104D8F" stroke="#073566" stroke-width="2"/>
+<text x="1805" y="575" fill="white" font-family="SimSun,宋体" font-size="32" text-anchor="middle" dominant-baseline="central">提交</text>
+<rect x="388.0" y="544.0" width="24.0" height="25.0" fill="white"/><text x="400.0" y="555.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="638.0" y="544.0" width="24.0" height="25.0" fill="white"/><text x="650.0" y="555.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1028.0" y="719.0" width="24.0" height="25.0" fill="white"/><text x="1040.0" y="730.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1278.0" y="719.0" width="24.0" height="25.0" fill="white"/><text x="1290.0" y="730.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1028.0" y="894.0" width="24.0" height="25.0" fill="white"/><text x="1040.0" y="905.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1278.0" y="894.0" width="24.0" height="25.0" fill="white"/><text x="1290.0" y="905.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1028.0" y="184.0" width="24.0" height="25.0" fill="white"/><text x="1040.0" y="195.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1278.0" y="184.0" width="24.0" height="25.0" fill="white"/><text x="1290.0" y="195.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1028.0" y="364.0" width="24.0" height="25.0" fill="white"/><text x="1040.0" y="375.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1278.0" y="364.0" width="24.0" height="25.0" fill="white"/><text x="1290.0" y="375.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1028.0" y="544.0" width="24.0" height="25.0" fill="white"/><text x="1040.0" y="555.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1278.0" y="544.0" width="24.0" height="25.0" fill="white"/><text x="1290.0" y="555.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1668.0" y="364.0" width="24.0" height="25.0" fill="white"/><text x="1680.0" y="375.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1918.0" y="364.0" width="24.0" height="25.0" fill="white"/><text x="1930.0" y="375.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<rect x="1668.0" y="544.0" width="24.0" height="25.0" fill="white"/><text x="1680.0" y="555.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="1918.0" y="544.0" width="24.0" height="25.0" fill="white"/><text x="1930.0" y="555.0" fill="#07395D" font-family="SimSun,宋体" font-size="28" text-anchor="middle" dominant-baseline="central">N</text>
+<text x="55" y="1078" fill="#07395D" font-family="SimSun,宋体" font-size="28" dominant-baseline="central">1：一；N：多；0..1：至多一个。</text>
+<text x="1165.0" y="48" fill="#07395D" font-family="SimSun,宋体" font-size="40" text-anchor="middle" dominant-baseline="central">固定地点业务身份E-R图（8个实体）</text>
+</svg>

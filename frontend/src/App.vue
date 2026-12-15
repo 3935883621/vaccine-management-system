@@ -1,10 +1,7 @@
-<script setup>
-import { onMounted, onUnmounted } from 'vue'
-import { useDemoClockStore } from './stores/demoClock'
-const clock = useDemoClockStore()
-onMounted(() => clock.start())
-onUnmounted(() => clock.stop())
-</script>
 <template>
-  <router-view />
+  <router-view v-slot="{ Component, route }">
+    <Transition name="page" mode="out-in">
+      <component :is="Component" :key="route.matched[0]?.path || route.path" />
+    </Transition>
+  </router-view>
 </template>

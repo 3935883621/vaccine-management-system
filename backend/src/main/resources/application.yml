@@ -8,7 +8,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 连接参数由 server.config.json 经启动脚本注入（MYSQL_HOST/MYSQL_PORT/MYSQL_DB），默认本机 3306
-    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:vaccine_single_v13}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:vaccine_simple_v1}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
     username: root
     password: Npo_3433900
     hikari:
@@ -30,9 +30,10 @@ jwt:
   # token 过期时间（毫秒），默认 24 小时
   expiration-ms: 86400000
 
-# 单机构配置及身份密钥持久化目录（相对 backend 工作目录）
-single:
-  runtime-dir: ${VACCINE_RUNTIME_DIR:../.runtime}
-  demo-clock-enabled: ${VACCINE_DEMO_CLOCK_ENABLED:true}
-  prepay-timeout-minutes: 15
-  expiry-scan-ms: 5000
+# 新版运行材料独立保存；身份密钥沿用原路径，不覆盖旧库材料。
+simple:
+  runtime-dir: ${VACCINE_SIMPLE_RUNTIME_DIR:../.runtime/simple}
+  identity-dir: ${VACCINE_IDENTITY_DIR:../.runtime}
+
+  # 北京时间每日固定课表；每班60分钟，相邻开始至少相隔75分钟。
+  timetable-starts: ${VACCINE_TIMETABLE_STARTS:09:00,10:15,11:30,14:00,15:15,16:30}

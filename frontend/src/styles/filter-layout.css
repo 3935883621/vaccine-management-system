@@ -1,0 +1,99 @@
+/* Keep labels, select borders and date-picker borders on the same grid. */
+.simple-shell.resident-shell .filters,
+.simple-shell.staff-shell .filters {
+  --filter-control-height: 38px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 18px;
+}
+.simple-shell.staff-shell .filters { --filter-control-height: 32px; padding: 14px 16px; }
+.simple-shell .filters .filter-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1 1 620px;
+  min-width: 0;
+}
+.simple-shell .filters .filter-fields.with-status {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex-basis: 700px;
+}
+.simple-shell.resident-shell .filters .filter-fields > .el-form-item,
+.simple-shell.staff-shell .filters .filter-fields > .el-form-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: start;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.simple-shell .filters .filter-fields .el-form-item__label {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 18px;
+  line-height: 18px;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+.simple-shell .filters .filter-fields .el-form-item__content {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--filter-control-height);
+  line-height: var(--filter-control-height);
+}
+.simple-shell .filters .filter-fields .el-input,
+.simple-shell .filters .filter-fields .el-select,
+.simple-shell .filters .filter-fields .el-date-editor {
+  --el-input-height: var(--filter-control-height);
+  width: 100%;
+  min-width: 0;
+  height: var(--filter-control-height);
+}
+.simple-shell .filters .filter-fields .el-input__wrapper,
+.simple-shell .filters .filter-fields .el-select__wrapper {
+  height: var(--filter-control-height);
+  min-height: var(--filter-control-height);
+}
+.simple-shell .filters .filter-fields .el-input__inner {
+  height: calc(var(--filter-control-height) - 2px);
+  line-height: calc(var(--filter-control-height) - 2px);
+}
+.simple-shell .filters .filter-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  align-self: flex-end;
+  gap: 8px;
+}
+.simple-shell .filters .filter-actions .el-button {
+  flex: none;
+  height: var(--filter-control-height);
+  min-height: var(--filter-control-height);
+  margin: 0;
+  padding: 0 18px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .simple-shell.resident-shell .filters,
+  .simple-shell.staff-shell .filters { padding: 14px 12px; }
+  .simple-shell .filters .filter-fields,
+  .simple-shell .filters .filter-fields.with-status {
+    flex-basis: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simple-shell .filters .filter-keyword,
+  .simple-shell .filters .filter-room,
+  .simple-shell .filters .filter-status { grid-column: 1 / -1; }
+  .simple-shell .filters .filter-actions { width: 100%; }
+}

@@ -34,7 +34,7 @@ public class JwtUtil {
     public String generateToken(Long userId, Role role, long version) {
         Date now = new Date();
         return Jwts.builder()
-                .issuer("single-institution-v13")
+                .issuer("vaccine-simple-v1")
                 .subject(String.valueOf(userId))
                 .claim("role", role.name())
                 .claim("version", version)
@@ -47,7 +47,7 @@ public class JwtUtil {
     /** 解析并校验 token，签名/过期无效时抛出 JwtException */
     public Claims parseToken(String token) {
         return Jwts.parser()
-                .requireIssuer("single-institution-v13")
+                .requireIssuer("vaccine-simple-v1")
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)

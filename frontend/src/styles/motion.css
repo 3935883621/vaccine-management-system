@@ -1,0 +1,110 @@
+/* Finite, low-amplitude motion. No scroll hijacking or animation library. */
+:root {
+  --care-ease: cubic-bezier(.22, 1, .36, 1);
+}
+html { scroll-behavior: smooth; }
+.page-enter-active { transition: opacity 180ms ease; }
+.page-leave-active { transition: opacity 120ms ease; }
+.page-enter-from, .page-leave-to { opacity: 0; }
+
+.home-nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: #fafaf3f2;
+  border-bottom: 1px solid transparent;
+  backdrop-filter: blur(12px);
+  transition: box-shadow 240ms ease, border-color 240ms ease;
+}
+.home-nav-bar.is-elevated { box-shadow: 0 4px 18px #2c4d3610; border-color: #dfe5d6; }
+.care-home section[id], .care-home #home-main { scroll-margin-top: 112px; }
+.care-home .home-nav nav a { position: relative; }
+.care-home .home-nav nav a::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -8px;
+  height: 1px;
+  background: var(--care-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--care-ease);
+}
+.care-home .home-nav nav a:hover, .care-home .home-nav nav a:focus-visible { text-decoration: none; }
+.care-home .home-nav nav a:hover::after, .care-home .home-nav nav a:focus-visible::after { transform: scaleX(1); }
+.care-home .nav-entry { transition: background-color 200ms ease, border-color 200ms ease; }
+.care-home .nav-entry:hover { background: #edf2e4; border-color: #93ab8f; }
+.care-home .care-primary > span, .care-home .care-secondary > span,
+.care-home .service-action > span, .button-arrow {
+  display: inline-block;
+  transition: transform 240ms var(--care-ease);
+}
+.care-home .care-secondary { transition: border-color 200ms ease, color 200ms ease; }
+.care-home .care-secondary:hover { border-color: var(--care-brand); }
+.care-home .service-icon { transition: background-color 240ms ease, transform 240ms var(--care-ease); }
+.care-home .question-list summary { transition: color 180ms ease, background-color 180ms ease; }
+.care-home .question-list summary:hover { color: var(--care-brand); background-color: #eef3e766; }
+.care-home .question-list details[open] { background: #f3f6eb; }
+.care-home .question-list details[open] > p { animation: faq-answer 240ms var(--care-ease) both; }
+.simple-shell.resident-shell .booking-card { transition: transform 240ms var(--care-ease), border-color 240ms ease, box-shadow 240ms ease; }
+.simple-shell.resident-shell .appointment-card { transition: border-color 220ms ease, box-shadow 220ms ease; }
+.simple-shell.staff-shell nav a { transition: background-color 160ms ease, color 160ms ease; }
+.single-login .login-panel { animation: login-panel-in 520ms var(--care-ease) both; }
+.simple-shell.resident-shell header { animation: heading-in 380ms var(--care-ease) both; }
+.simple-shell.staff-shell header { animation: staff-heading-in 150ms ease both; }
+
+@keyframes heading-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes login-panel-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes staff-heading-in { from { opacity: .55; } to { opacity: 1; } }
+@keyframes hero-settle { from { transform: scale(1.035); } to { transform: scale(1); } }
+@keyframes faq-answer { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending:not(:focus-within) { opacity: 0; }
+  .care-home .hero-landscape { animation: hero-settle 1600ms var(--care-ease) both; }
+  .care-home .hero-copy > .care-eyebrow { animation: heading-in 550ms 60ms var(--care-ease) both; }
+  .care-home .hero-copy > h1 { animation: heading-in 650ms 140ms var(--care-ease) both; }
+  .care-home .hero-copy > p { animation: heading-in 650ms 220ms var(--care-ease) both; }
+  .care-home .hero-copy > .hero-actions { animation: heading-in 550ms 300ms var(--care-ease) both; }
+  .care-home .hero-copy > .hero-footnote { animation: heading-in 500ms 380ms var(--care-ease) both; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .care-home .care-primary:hover > span, .care-home .care-secondary:hover > span { transform: translate(3px, -2px); }
+  .care-home .service-card:hover .service-action > span { transform: translate(4px, -3px); }
+  .care-home .service-card:hover .service-icon { transform: rotate(-7deg); background: #e1ead5; }
+  .simple-shell.resident-shell .booking-card:hover { transform: translateY(-3px); }
+  .simple-shell.resident-shell .booking-card .el-button:not(.is-disabled):hover .button-arrow { transform: translateX(4px); }
+  .simple-shell.resident-shell .appointment-card:hover { border-color: #bdcdb0; box-shadow: 0 4px 14px #35562808; }
+}
+@media (hover: none) {
+  .care-home .service-card:hover, .care-home .care-primary:hover { transform: none; }
+}
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  .care-home .question-list details { interpolate-size: allow-keywords; }
+  .care-home .question-list details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 280ms var(--care-ease), content-visibility 280ms allow-discrete;
+  }
+  .care-home .question-list details[open]::details-content { block-size: auto; }
+}
+@media (max-width: 760px) {
+  .care-home section[id], .care-home #home-main { scroll-margin-top: 98px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, *::details-content {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-pending { opacity: 1 !important; }
+  .visit-checklist .checklist-sheet { transform: none !important; }
+  .page-enter-from, .page-leave-to { opacity: 1; }
+  .care-home .care-primary:hover, .care-home .service-card:hover,
+  .simple-shell.resident-shell .booking-card:hover,
+  .visit-checklist:hover .checklist-sheet,
+  .care-home .service-card:hover .service-icon,
+  .care-home .care-primary:hover > span, .care-home .care-secondary:hover > span,
+  .care-home .service-card:hover .service-action > span,
+  .simple-shell.resident-shell .booking-card .el-button:hover .button-arrow { transform: none !important; }
+}

@@ -15,6 +15,7 @@ const base = `http://localhost:${config.backend.port}/api/`
 const runtime = path.join(root, '.runtime')
 const accountsFile = path.join(runtime, 'demo-accounts.json')
 const manifestFile = path.join(runtime, 'current-demo-manifest.json')
+const datasetVersion = 'CURRENT_DEMO_V2_ROOMS'
 const accounts = [], residents = {}, appointments = {}, tokens = {}
 const iso = value => new Date(value).toISOString().slice(0, 19)
 const date = value => iso(value).slice(0, 10)
@@ -80,7 +81,7 @@ async function observe(record, staff, at) { await api('POST', `records/${record.
   const freeHistory = today - 86400000 + 9 * 3600000, upcoming = today + 3 * 86400000 + 9 * 3600000
   fs.mkdirSync(runtime, { recursive: true })
   accounts.push({ username: admin.username, password: process.env.VACCINE_DEMO_ADMIN_PASSWORD, role: 'SUPER_ADMIN' });saveAccounts()
-  fs.writeFileSync(manifestFile, JSON.stringify({ version: 'CURRENT_DEMO_V2_ROOMS', state: 'BUILDING', business_date: date(today) }, null, 2))
+  fs.writeFileSync(manifestFile, JSON.stringify({ version: datasetVersion, state: 'BUILDING', business_date: date(today) }, null, 2))
   await setTime(initial)
   const scheduler = await account('demo_scheduler', 'SCHEDULER', '虚构演示排班人员')
   const purchaser = await account('demo_purchaser', 'PURCHASER', '虚构演示采购人员')
@@ -110,7 +111,17 @@ async function observe(record, staff, at) { await api('POST', `records/${record.
   const historyNames = { completed_a: '已接种甲', completed_b: '已接种乙', early_cancel: '提前全退', late_cancel: '不足24小时取消', no_show: '爽约留存', check_failed: '核查未通过', not_vaccinated: '付清后未种全退' }
   for (const [key, name] of Object.entries(historyNames)) { await resident(key, name);await book(key, historicalShift, true) }
   await resident('expired', '15分钟未付已失效');await book('expired', historicalShift, false)
+  const expiredBefore = (await api('GET', 'appointments', undefined, tokens.expired))[0]
+  assert.equal(expiredBefore.charge_status, 'PREPAY_PENDING')
+  assert.equal(Date.parse(expiredBefore.payment_deadline + 'Z') - initial, 15 * 60000)
+  assert.equal((await api('GET', 'shifts', undefined, admin.token)).find(s => s.shift_id === historicalShift).remaining, 2)
   await setTime(initial + 15 * 60000)
+  const expiredAfter = (await api('GET', 'appointments', undefined, tokens.expired))[0]
+  assert.equal(expiredAfter.status, 'PAYMENT_EXPIRED');assert.equal(expiredAfter.charge_status, 'VOID')
+  assert.equal(expiredAfter.termination_source, 'SYSTEM_TIMEOUT');assert.equal(expiredAfter.operator_id, null)
+  for (const key of ['collected', 'refunded', 'final_receivable']) assert.equal(Number(expiredAfter[key]), 0)
+  assert.equal((await api('GET', 'shifts', undefined, admin.token)).find(s => s.shift_id === historicalShift).remaining, 3)
+  assert.equal((await api('GET', 'appointments', undefined, tokens.no_show))[0].charge_status, 'PREPAID')
   await setTime(history - 86400000);await cancel('early_cancel')
   await setTime(history - 86400000 + 1000);await cancel('late_cancel')
   await setTime(history)
@@ -142,7 +153,16 @@ async function observe(record, staff, at) { await api('POST', `records/${record.
   for (const [id, physical, reserved] of expectedStock) { const row = batches.find(b => b.batch_id === id);assert.equal(row.physical_quantity, physical);assert.equal(row.reserved_quantity, reserved) }
   assert.equal((await api('GET', 'accounts', undefined, admin.token)).length, 20)
   assert.equal((await api('GET', 'appointments', undefined, admin.token)).length, 13)
-  const manifest = { version: 'CURRENT_DEMO_V1', state: 'READY', rooms: { primary: roomA.room_id, secondary: roomB.room_id }, prepayment_timeout_minutes: 15, generated_at: new Date().toISOString(), business_date: date(today), dataset_from: date(initial), dataset_to: date(upcoming + 86400000), clock_mode: 'REAL', accounts: accounts.map(({ username, role }) => ({ username, role })), residents, appointments, nurses: { primary: { staff_id: nurseA.staff_id, username: 'demo_nurse_a' }, secondary: { staff_id: nurseB.staff_id, username: 'demo_nurse_b' }, disabled: { staff_id: disabledNurse.staff_id, username: 'demo_nurse_disabled' } }, shifts: { historical_paid: historicalShift, historical_free: historicalFreeShift, upcoming_paid: paidShift, upcoming_free: freeShift, draft: draftShift }, times: { historical_paid: iso(history), historical_free: iso(freeHistory), upcoming_paid: iso(upcoming), upcoming_free: iso(upcoming), upcoming_end: iso(upcoming + 3600000) }, batches: expectedStock.map(([batch_id, physical, reserved]) => ({ batch_id, physical, reserved })), expected_finance: expectedFinance, expected_totals: { accounts: 20, residents: 13, nurses: 3, rooms: 2, vaccines: 2, batches: 3, shifts: 5, appointments: 13, physical: 147, reserved: 12, available: 135 } }
+  const published = await api('GET', 'shifts', undefined, admin.token)
+  const parallelPaid = published.find(s => s.shift_id === paidShift), parallelFree = published.find(s => s.shift_id === freeShift)
+  assert.ok(parallelPaid && parallelFree);assert.equal(parallelPaid.starts_at, parallelFree.starts_at);assert.equal(parallelPaid.ends_at, parallelFree.ends_at)
+  assert.notEqual(parallelPaid.room_id, parallelFree.room_id);assert.notEqual(parallelPaid.staff_id, parallelFree.staff_id)
+  assert.equal(parallelPaid.remaining, 5);assert.equal(parallelFree.remaining, 3)
+  const roomRows = await api('GET', 'rooms', undefined, admin.token)
+  assert.equal(roomRows.length, 2);assert.equal(roomRows.find(r => r.room_id === roomA.room_id).max_shift_capacity, 20);assert.equal(roomRows.find(r => r.room_id === roomB.room_id).max_shift_capacity, 15)
+  const pendingRow = (await api('GET', 'appointments', undefined, tokens.pending))[0]
+  assert.equal(pendingRow.charge_status, 'PREPAY_PENDING');assert.ok(pendingRow.payment_deadline)
+  const manifest = { version: datasetVersion, state: 'READY', rooms: { primary: roomA.room_id, secondary: roomB.room_id }, prepayment_timeout_minutes: 15, scenarios: { parallel_rooms: { shift_ids: [paidShift, freeShift], remaining: [5, 3] }, expired: { appointment_id: expiredAfter.appointment_id, payment_deadline: expiredAfter.payment_deadline, result_at: expiredAfter.result_at, remaining_before: 2, remaining_after: 3, collected: 0, refunded: 0 }, pending: { appointment_id: pendingRow.appointment_id, payment_deadline: pendingRow.payment_deadline } }, generated_at: new Date().toISOString(), business_date: date(today), dataset_from: date(initial), dataset_to: date(upcoming + 86400000), clock_mode: 'REAL', accounts: accounts.map(({ username, role }) => ({ username, role })), residents, appointments, nurses: { primary: { staff_id: nurseA.staff_id, username: 'demo_nurse_a' }, secondary: { staff_id: nurseB.staff_id, username: 'demo_nurse_b' }, disabled: { staff_id: disabledNurse.staff_id, username: 'demo_nurse_disabled' } }, shifts: { historical_paid: historicalShift, historical_free: historicalFreeShift, upcoming_paid: paidShift, upcoming_free: freeShift, draft: draftShift }, times: { historical_paid: iso(history), historical_free: iso(freeHistory), upcoming_paid: iso(upcoming), upcoming_free: iso(upcoming), upcoming_end: iso(upcoming + 3600000) }, batches: expectedStock.map(([batch_id, physical, reserved]) => ({ batch_id, physical, reserved })), expected_finance: expectedFinance, expected_totals: { accounts: 20, residents: 13, nurses: 3, rooms: 2, vaccines: 2, batches: 3, shifts: 5, appointments: 13, physical: 147, reserved: 12, available: 135 } }
   fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');saveAccounts()
   console.log(JSON.stringify({ result: 'PASS', dataset: manifest.version, accounts: 20, appointments: 13, physical: 147, reserved: 12, simulated_collected: 504, simulated_refunded: 168, clock: 'REAL', manifest: '.runtime/current-demo-manifest.json' }))
 })().catch(error => { console.error(error.message);process.exitCode = 1 }).finally(async () => {

@@ -41,5 +41,7 @@ public final class UserContext {
         /** 对应账号表的主键 ID */
         private Long userId;
         private Role role;
+        private Long tokenVersion;
+        public LoginPrincipal(Long userId,Role role) { this(userId,role,null); }
     }
 }

@@ -36,6 +36,7 @@ if (-not (Test-Path $configPath)) {
     exit 1
 }
 $cfg = Get-Content -Raw -Encoding UTF8 $configPath | ConvertFrom-Json
+if($cfg.database.name -ne 'vaccine_simple_v1') { throw '当前入口仅运行简化版独立vaccine_simple_v1；回退旧版请使用归档版本的代码和配置。' }
 $backendPort = [int]$cfg.backend.port
 $frontendPort = [int]$cfg.frontend.port
 $mysqlPort = [int]$cfg.database.port
@@ -123,7 +124,7 @@ function Wait-Port([int]$port, [string]$name, [System.Diagnostics.Process]$launc
             if ($name -eq 'backend') {
                 try {
                     $health = Invoke-RestMethod "http://localhost:$port/api/ping" -TimeoutSec 2
-                    if ($health.code -ne 200 -or $health.data.version -ne '1.3' -or $health.data.mode -ne 'single-institution') { continue }
+                    if ($health.code -ne 200 -or $health.data.version -ne 'simple-v1' -or $health.data.tables -ne 8) { continue }
                 } catch { continue }
             }
             $pids = Get-PortPids $port
@@ -141,6 +142,8 @@ function Start-Backend {
         if (@(Get-PortPids $backendPort | Where-Object { $_ -notin $ownedPids }).Count -gt 0) {
             throw "[backend] 配置端口 $backendPort 被其他进程占用，未启动后端"
         }
+        $health=Invoke-RestMethod "http://localhost:$backendPort/api/ping" -TimeoutSec 3
+        if($health.code -ne 200 -or $health.data.version -ne 'simple-v1' -or $health.data.tables -ne 8){throw '[backend] 当前端口不是简化版服务，请先停止旧版并明确切换。'}
         Write-Host "[backend] 已在运行（端口 $backendPort 有监听），如需重启请先执行 restart" -ForegroundColor DarkGray
         Save-PidFile 'backend' $backendPort
         return

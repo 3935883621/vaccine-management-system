@@ -54,10 +54,10 @@ public class AuthInterceptor implements HandlerInterceptor {
         try {
             userId = Long.valueOf(claims.getSubject());
             role = Role.valueOf(claims.get("role", String.class));
-            if (!java.util.Set.of(Role.RESIDENT, Role.SCHEDULER, Role.PURCHASER, Role.STAFF_MANAGER, Role.NURSE, Role.SUPER_ADMIN).contains(role))
+            if (!java.util.Set.of(Role.RESIDENT, Role.SCHEDULER, Role.WAREHOUSE_ADMIN, Role.NURSE, Role.SUPER_ADMIN).contains(role))
                 return reject(response, 401, "请重新登录");
             var accounts = jdbc.queryForList("SELECT role,enabled,token_version FROM user_account WHERE user_id=?", userId);
-            if (accounts.isEmpty() || ((Number)accounts.getFirst().get("enabled")).intValue()!=1
+            if (accounts.isEmpty() || !Boolean.TRUE.equals(accounts.getFirst().get("enabled")) && !Integer.valueOf(1).equals(accounts.getFirst().get("enabled"))
                     || !role.name().equals(accounts.getFirst().get("role"))
                     || !(claims.get("version") instanceof Number version)
                     || version.longValue()!=((Number)accounts.getFirst().get("token_version")).longValue())
@@ -65,7 +65,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         } catch (IllegalArgumentException e) {
             return reject(response, 401, "请重新登录");
         }
-        UserContext.set(new UserContext.LoginPrincipal(userId, role));
+        UserContext.set(new UserContext.LoginPrincipal(userId, role, ((Number)claims.get("version")).longValue()));
 
         // 2. 授权：校验 @RequireRole（方法级优先于类级）
         HandlerMethod handlerMethod = (HandlerMethod) handler;

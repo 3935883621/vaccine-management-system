@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 疫苗管理系统后端入口
  */
 // The legacy sources remain for historical reference, but are never registered.
-@SpringBootApplication(scanBasePackages = {"com.vaccine.single", "com.vaccine.common", "com.vaccine.security"})
+@SpringBootApplication(scanBasePackages = {"com.vaccine.simple", "com.vaccine.common", "com.vaccine.security"})
 public class VaccineApplication {
 
     public static void main(String[] args) {

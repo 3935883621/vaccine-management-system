@@ -12,3 +12,15 @@ dist/
 *.log
 .logs/
 .runtime/
+
+# 本机部署密码与临时文档构建目录
+.env
+.env.*
+!.env.example
+/tmp/
+/.report-work/
+/.work/
+
+# Python validation caches
+__pycache__/
+*.pyc

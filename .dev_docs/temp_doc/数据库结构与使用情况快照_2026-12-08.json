@@ -1,0 +1,4637 @@
+{
+  "capturedAt": "2026-12-08T05:47:09.071Z",
+  "target": {
+    "host": "localhost",
+    "port": 3306,
+    "name": "vaccine_db"
+  },
+  "system": [
+    {
+      "version": "8.0.11",
+      "db_name": "vaccine_db",
+      "engine": "InnoDB",
+      "charset": "utf8mb4",
+      "collation_name": "utf8mb4_unicode_ci",
+      "isolation_level": "REPEATABLE-READ",
+      "time_zone": "SYSTEM",
+      "system_time_zone": "?й???׼ʱ?",
+      "max_connections": "200",
+      "buffer_pool_bytes": "134217728",
+      "log_bin": "1",
+      "slow_query_log": "0"
+    }
+  ],
+  "tables": [
+    {
+      "TABLE_NAME": "adverse_event",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "268",
+      "DATA_LENGTH": "65536",
+      "INDEX_LENGTH": "98304",
+      "TABLE_COMMENT": "预约表（预约记录，核心业务表）"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "46",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "生产批次表（批次生产记录）"
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "institution",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "8",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": "接种机构表"
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "8",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "机构管理员表（机构管理员账号）"
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "6",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "生产商表（信息与登录账号）"
+    },
+    {
+      "TABLE_NAME": "notice_read",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "22",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "护士表"
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "184",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "recipient_course",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "184",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "184",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "班次表（护士排班）"
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "402",
+      "DATA_LENGTH": "81920",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": "超级管理员表（系统后台账号）"
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "242",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "供货记录表（供货配送记录）"
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "supply_return_unit",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "transfer_unit",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "184",
+      "DATA_LENGTH": "65536",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": "用户表（居民账号与信息）"
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "120",
+      "DATA_LENGTH": "65536",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "14",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": "疫苗表（疫苗品种信息）"
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "25",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": "疫苗-生产商关联表（疫苗与生产商 M:N）"
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "298",
+      "DATA_LENGTH": "49152",
+      "INDEX_LENGTH": "65536",
+      "TABLE_COMMENT": "库存表（机构疫苗库存，按批次）"
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "32768",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "workflow_mutex",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "1",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "104",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "16384",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "0",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0",
+      "TABLE_COMMENT": ""
+    },
+    {
+      "TABLE_NAME": "workflow_version",
+      "ENGINE": "InnoDB",
+      "TABLE_COLLATION": "utf8mb4_unicode_ci",
+      "TABLE_ROWS": "1",
+      "DATA_LENGTH": "16384",
+      "INDEX_LENGTH": "0"
+    }
+  ],
+  "columns": [
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "record_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "occurred_at",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "description",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "treatment",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "referral",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "OPEN",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "adverse_event",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "appointment_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "预约ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "user_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "用户ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "机构ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "shift_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "班次ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "stock_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "锁定的库存记录ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "appointment_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "预约日期（=班次日期，系统自动写入）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "dose_number",
+      "COLUMN_TYPE": "tinyint(3) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "剂次序号（第几剂）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "vaccination_time",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "接种时间（确认接种时写入）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "cancel_reason",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "取消原因（用户取消/班次停诊/疫苗批次过期）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "11",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "状态：1=待接种 2=已完成 3=已取消",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "12",
+      "COLUMN_NAME": "active_shift_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "STORED GENERATED",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": "(case when (`status` in (1,2)) then `shift_id` else NULL end)"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "13",
+      "COLUMN_NAME": "recipient_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "14",
+      "COLUMN_NAME": "previous_appointment_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "ORDINAL_POSITION": "15",
+      "COLUMN_NAME": "program_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "batch_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "批次ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "manufacturer_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产商ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "batch_no",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "批次号",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "production_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产日期",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "expiry_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "有效期至",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "production_quantity",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产数量",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "batch",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "recalled",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "version",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "source",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "demonstration",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "active",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "机构ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "name",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "机构名称",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "address",
+      "COLUMN_TYPE": "varchar(255)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "地址",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "contact_phone",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "联系电话",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "region",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "所属地区",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "admin_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "机构管理员ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "username",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "登录用户名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "password",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "BCrypt 密码密文",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "real_name",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "真实姓名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "所属机构ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "phone",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "联系电话",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "manufacturer_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "生产商ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "name",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产商名称",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "license_no",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产许可证号",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "contact_phone",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "联系电话",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "address",
+      "COLUMN_TYPE": "varchar(255)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "地址",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "username",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "登录用户名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "password",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "BCrypt 密码密文",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "notice_read",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "notice_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "notice_read",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "user_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "notice_read",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "read_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "nurse_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "护士ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "name",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "护士姓名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "employee_no",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "工号",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "title",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "职称",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "所属机构ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "phone",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "联系电话",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "record_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "started_at",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "expected_end",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "left_at",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "outcome",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "OBSERVING",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "program_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "dose_number",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "min_age_months",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "max_age_months",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "min_interval_days",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "recall_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "note",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "batch_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "ACTIVE",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "conclusion",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "self_user_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "name",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "document_type",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "document_no",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "birth_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "gender",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_course",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "recipient_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_course",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_course",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "program_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "recipient_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "user_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "relation",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "evidence",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "reviewed_by",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "shift_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "班次ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "nurse_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "护士ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "机构ID（冗余字段，系统自动写入）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "shift_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "班次日期",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "start_time",
+      "COLUMN_TYPE": "time",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "开始时间",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "end_time",
+      "COLUMN_TYPE": "time",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "结束时间",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "max_appointments",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "最大预约名额（>0）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "current_count",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "当前已预约人数",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "shift",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "状态：1=正常 3=已停诊",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "stock_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "event_type",
+      "COLUMN_TYPE": "varchar(40)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "before_quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "after_quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "before_locked",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "after_locked",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "physical_delta",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "11",
+      "COLUMN_NAME": "actor_role",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "12",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "ORDINAL_POSITION": "13",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "source_stock_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "from_institution",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "to_institution",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "received_quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "returned_quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "PENDING",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "submitted_by",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "11",
+      "COLUMN_NAME": "reviewed_by",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "ORDINAL_POSITION": "12",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "super_admin_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "超级管理员ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "username",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "登录用户名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "password",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "BCrypt 密码密文",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "real_name",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "真实姓名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "supply_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "供货记录ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "batch_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "批次ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "目标机构ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "quantity",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "配送数量",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "received_quantity",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "已入库数量（<=quantity）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "supply_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "配送日期",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "状态：1=待入库 2=已入库",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "returned_quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "rejected_quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "supply_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "kind",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "supply_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "stock_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "quantity",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "RETURNING",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return_unit",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "return_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "supply_return_unit",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "unit_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "transfer_unit",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "transfer_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "transfer_unit",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "unit_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "unit_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "kind",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "from_stock",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "to_stock",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "user_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "用户ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "username",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "登录用户名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "password",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "BCrypt 密码密文",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "real_name",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "真实姓名",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "id_card",
+      "COLUMN_TYPE": "char(18)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "身份证号",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "phone",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "联系电话",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "gender",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "性别：1=男 2=女",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "user",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "birth_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "出生日期",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "appointment_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "recipient_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "stock_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "dose_number",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "actual_nurse_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "nurse_name",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "vaccine_name",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "11",
+      "COLUMN_NAME": "institution_name",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "12",
+      "COLUMN_NAME": "batch_no",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "13",
+      "COLUMN_NAME": "expiry_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "14",
+      "COLUMN_NAME": "doses_required",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "15",
+      "COLUMN_NAME": "actual_time",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "16",
+      "COLUMN_NAME": "recorded_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "17",
+      "COLUMN_NAME": "recorded_by",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "18",
+      "COLUMN_NAME": "source",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "19",
+      "COLUMN_NAME": "valid",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "ORDINAL_POSITION": "20",
+      "COLUMN_NAME": "program_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "record_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "request_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "before_value",
+      "COLUMN_TYPE": "json",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "after_value",
+      "COLUMN_TYPE": "json",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "疫苗ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "name",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗名称",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "type",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗类型：灭活/减毒/mRNA/重组蛋白",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "disease",
+      "COLUMN_TYPE": "varchar(100)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "适用疾病",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "doses_required",
+      "COLUMN_TYPE": "tinyint(3) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "全程剂次（>=1）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "storage_temp_min",
+      "COLUMN_TYPE": "decimal(4,1)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "储存温度下限（℃）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "storage_temp_max",
+      "COLUMN_TYPE": "decimal(4,1)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "储存温度上限（℃）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "description",
+      "COLUMN_TYPE": "varchar(255)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗说明",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "manufacturer_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产商ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "snapshot",
+      "COLUMN_TYPE": "json",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "actor_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "stock_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "库存ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "机构ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "supply_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "供货记录ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "batch_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "批次ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "vaccine_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "疫苗ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "manufacturer_id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产商ID",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "batch_no",
+      "COLUMN_TYPE": "varchar(50)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "批次号（由 batch 带入）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "quantity",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "可用数量",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "locked_quantity",
+      "COLUMN_TYPE": "int(10) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "已锁定数量",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "production_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "生产日期（由 batch 带入）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "11",
+      "COLUMN_NAME": "expiry_date",
+      "COLUMN_TYPE": "date",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "有效期至（由 batch 带入）",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "12",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "1",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "状态：1=正常 2=临期预警 3=已过期锁定 4=已销毁",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "13",
+      "COLUMN_NAME": "transfer_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "ORDINAL_POSITION": "14",
+      "COLUMN_NAME": "unit_tracked",
+      "COLUMN_TYPE": "tinyint(4)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "0",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "code",
+      "COLUMN_TYPE": "varchar(128)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "stock_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "batch_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "AVAILABLE",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "record_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_mutex",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "event_key",
+      "COLUMN_TYPE": "varchar(150)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "recipient_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "user_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "title",
+      "COLUMN_TYPE": "varchar(150)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "content",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20) unsigned",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "auto_increment",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "kind",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "3",
+      "COLUMN_NAME": "institution_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "4",
+      "COLUMN_NAME": "manufacturer_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "5",
+      "COLUMN_NAME": "target_id",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "6",
+      "COLUMN_NAME": "submitted_by",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "7",
+      "COLUMN_NAME": "submitted_role",
+      "COLUMN_TYPE": "varchar(30)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "8",
+      "COLUMN_NAME": "payload",
+      "COLUMN_TYPE": "json",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "9",
+      "COLUMN_NAME": "reason",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "10",
+      "COLUMN_NAME": "status",
+      "COLUMN_TYPE": "varchar(20)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "PENDING",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "11",
+      "COLUMN_NAME": "reviewed_by",
+      "COLUMN_TYPE": "bigint(20)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "12",
+      "COLUMN_NAME": "review_note",
+      "COLUMN_TYPE": "varchar(500)",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "13",
+      "COLUMN_NAME": "created_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "ORDINAL_POSITION": "14",
+      "COLUMN_NAME": "reviewed_at",
+      "COLUMN_TYPE": "datetime",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_version",
+      "ORDINAL_POSITION": "1",
+      "COLUMN_NAME": "version",
+      "COLUMN_TYPE": "int(11)",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": null,
+      "EXTRA": "",
+      "COLUMN_COMMENT": "",
+      "GENERATION_EXPRESSION": ""
+    },
+    {
+      "TABLE_NAME": "workflow_version",
+      "ORDINAL_POSITION": "2",
+      "COLUMN_NAME": "applied_at",
+      "COLUMN_TYPE": "timestamp",
+      "IS_NULLABLE": "YES",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP"
+    }
+  ],
+  "indexes": [
+    {
+      "TABLE_NAME": "adverse_event",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "fk_appointment_institution",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "fk_appointment_stock",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "stock_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "fk_appointment_vaccine",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "idx_appointment_shift",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "shift_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "idx_appointment_user",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "user_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "appointment_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "uk_appointment_recipient_shift",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "recipient_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "INDEX_NAME": "uk_appointment_recipient_shift",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "active_shift_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "INDEX_NAME": "fk_batch_vaccine_manufacturer",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "INDEX_NAME": "fk_batch_vaccine_manufacturer",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "manufacturer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "batch_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "INDEX_NAME": "uk_batch_manufacturer_batch_no",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "manufacturer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "INDEX_NAME": "uk_batch_manufacturer_batch_no",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "batch_no",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "INDEX_NAME": "uk_program",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "immunization_program",
+      "INDEX_NAME": "uk_program",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "version",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "institution",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "INDEX_NAME": "idx_institution_admin_institution",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "admin_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "INDEX_NAME": "uk_institution_admin_username",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "username",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "manufacturer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "INDEX_NAME": "uk_manufacturer_license_no",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "license_no",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "manufacturer",
+      "INDEX_NAME": "uk_manufacturer_username",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "username",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "notice_read",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "notice_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "notice_read",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "user_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "INDEX_NAME": "idx_nurse_institution",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "nurse_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "INDEX_NAME": "uk_nurse_employee_no",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "employee_no",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "observation_record",
+      "INDEX_NAME": "record_id",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "record_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "INDEX_NAME": "uk_program_dose",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "program_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "program_dose",
+      "INDEX_NAME": "uk_program_dose",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "dose_number",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recall_action",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recall_order",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "INDEX_NAME": "self_user_id",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "self_user_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "INDEX_NAME": "uk_recipient_document",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "document_type",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient",
+      "INDEX_NAME": "uk_recipient_document",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "document_no",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient_course",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "recipient_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient_course",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "INDEX_NAME": "uk_link",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "recipient_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "recipient_link",
+      "INDEX_NAME": "uk_link",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "user_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "shift",
+      "INDEX_NAME": "idx_shift_institution",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "shift",
+      "INDEX_NAME": "idx_shift_nurse",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "nurse_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "shift",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "shift_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "INDEX_NAME": "idx_stock_event",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "stock_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "INDEX_NAME": "idx_stock_event",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "stock_event",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "stock_transfer",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "super_admin_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "super_admin",
+      "INDEX_NAME": "uk_super_admin_username",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "username",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply",
+      "INDEX_NAME": "fk_supply_batch",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "batch_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply",
+      "INDEX_NAME": "idx_supply_institution",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "supply_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply_event",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply_return",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply_return_unit",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "return_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "supply_return_unit",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "unit_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "transfer_unit",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "transfer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "transfer_unit",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "unit_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "unit_event",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "user",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "user_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "user",
+      "INDEX_NAME": "uk_user_id_card",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id_card",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "user",
+      "INDEX_NAME": "uk_user_username",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "username",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "INDEX_NAME": "appointment_id",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "appointment_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "INDEX_NAME": "idx_record_course",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "recipient_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "INDEX_NAME": "idx_record_course",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "INDEX_NAME": "idx_record_course",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "3",
+      "COLUMN_NAME": "valid",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_record",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccination_revision",
+      "INDEX_NAME": "request_id",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "request_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "INDEX_NAME": "idx_vm_manufacturer",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "manufacturer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "manufacturer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_revision",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "fk_stock_batch",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "batch_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "fk_stock_supply",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "supply_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "fk_stock_vaccine_manufacturer",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "fk_stock_vaccine_manufacturer",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "manufacturer_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "idx_stock_institution_vaccine",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "institution_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "idx_stock_institution_vaccine",
+      "NON_UNIQUE": "1",
+      "SEQ_IN_INDEX": "2",
+      "COLUMN_NAME": "vaccine_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "stock_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "INDEX_NAME": "code",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "code",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "vaccine_unit",
+      "INDEX_NAME": "record_id",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "record_id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "workflow_mutex",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "workflow_notice",
+      "INDEX_NAME": "uk_notice",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "event_key",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "workflow_request",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "id",
+      "INDEX_TYPE": "BTREE"
+    },
+    {
+      "TABLE_NAME": "workflow_version",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": "0",
+      "SEQ_IN_INDEX": "1",
+      "COLUMN_NAME": "version",
+      "INDEX_TYPE": "BTREE"
+    }
+  ],
+  "foreignKeys": [
+    {
+      "TABLE_NAME": "appointment",
+      "CONSTRAINT_NAME": "fk_appointment_institution",
+      "COLUMN_NAME": "institution_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "institution",
+      "REFERENCED_COLUMN_NAME": "institution_id"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "CONSTRAINT_NAME": "fk_appointment_shift",
+      "COLUMN_NAME": "shift_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "shift",
+      "REFERENCED_COLUMN_NAME": "shift_id"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "CONSTRAINT_NAME": "fk_appointment_stock",
+      "COLUMN_NAME": "stock_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "vaccine_stock",
+      "REFERENCED_COLUMN_NAME": "stock_id"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "CONSTRAINT_NAME": "fk_appointment_user",
+      "COLUMN_NAME": "user_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "user",
+      "REFERENCED_COLUMN_NAME": "user_id"
+    },
+    {
+      "TABLE_NAME": "appointment",
+      "CONSTRAINT_NAME": "fk_appointment_vaccine",
+      "COLUMN_NAME": "vaccine_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "vaccine",
+      "REFERENCED_COLUMN_NAME": "vaccine_id"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "CONSTRAINT_NAME": "fk_batch_vaccine_manufacturer",
+      "COLUMN_NAME": "vaccine_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "vaccine_manufacturer",
+      "REFERENCED_COLUMN_NAME": "vaccine_id"
+    },
+    {
+      "TABLE_NAME": "batch",
+      "CONSTRAINT_NAME": "fk_batch_vaccine_manufacturer",
+      "COLUMN_NAME": "manufacturer_id",
+      "ORDINAL_POSITION": "2",
+      "REFERENCED_TABLE_NAME": "vaccine_manufacturer",
+      "REFERENCED_COLUMN_NAME": "manufacturer_id"
+    },
+    {
+      "TABLE_NAME": "institution_admin",
+      "CONSTRAINT_NAME": "fk_institution_admin_institution",
+      "COLUMN_NAME": "institution_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "institution",
+      "REFERENCED_COLUMN_NAME": "institution_id"
+    },
+    {
+      "TABLE_NAME": "nurse",
+      "CONSTRAINT_NAME": "fk_nurse_institution",
+      "COLUMN_NAME": "institution_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "institution",
+      "REFERENCED_COLUMN_NAME": "institution_id"
+    },
+    {
+      "TABLE_NAME": "shift",
+      "CONSTRAINT_NAME": "fk_shift_institution",
+      "COLUMN_NAME": "institution_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "institution",
+      "REFERENCED_COLUMN_NAME": "institution_id"
+    },
+    {
+      "TABLE_NAME": "shift",
+      "CONSTRAINT_NAME": "fk_shift_nurse",
+      "COLUMN_NAME": "nurse_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "nurse",
+      "REFERENCED_COLUMN_NAME": "nurse_id"
+    },
+    {
+      "TABLE_NAME": "supply",
+      "CONSTRAINT_NAME": "fk_supply_batch",
+      "COLUMN_NAME": "batch_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "batch",
+      "REFERENCED_COLUMN_NAME": "batch_id"
+    },
+    {
+      "TABLE_NAME": "supply",
+      "CONSTRAINT_NAME": "fk_supply_institution",
+      "COLUMN_NAME": "institution_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "institution",
+      "REFERENCED_COLUMN_NAME": "institution_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "CONSTRAINT_NAME": "fk_vm_manufacturer",
+      "COLUMN_NAME": "manufacturer_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "manufacturer",
+      "REFERENCED_COLUMN_NAME": "manufacturer_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_manufacturer",
+      "CONSTRAINT_NAME": "fk_vm_vaccine",
+      "COLUMN_NAME": "vaccine_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "vaccine",
+      "REFERENCED_COLUMN_NAME": "vaccine_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "CONSTRAINT_NAME": "fk_stock_batch",
+      "COLUMN_NAME": "batch_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "batch",
+      "REFERENCED_COLUMN_NAME": "batch_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "CONSTRAINT_NAME": "fk_stock_institution",
+      "COLUMN_NAME": "institution_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "institution",
+      "REFERENCED_COLUMN_NAME": "institution_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "CONSTRAINT_NAME": "fk_stock_supply",
+      "COLUMN_NAME": "supply_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "supply",
+      "REFERENCED_COLUMN_NAME": "supply_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "CONSTRAINT_NAME": "fk_stock_vaccine_manufacturer",
+      "COLUMN_NAME": "vaccine_id",
+      "ORDINAL_POSITION": "1",
+      "REFERENCED_TABLE_NAME": "vaccine_manufacturer",
+      "REFERENCED_COLUMN_NAME": "vaccine_id"
+    },
+    {
+      "TABLE_NAME": "vaccine_stock",
+      "CONSTRAINT_NAME": "fk_stock_vaccine_manufacturer",
+      "COLUMN_NAME": "manufacturer_id",
+      "ORDINAL_POSITION": "2",
+      "REFERENCED_TABLE_NAME": "vaccine_manufacturer",
+      "REFERENCED_COLUMN_NAME": "manufacturer_id"
+    }
+  ],
+  "triggers": [
+    {
+      "TRIGGER_NAME": "workflow_stock_insert",
+      "EVENT_MANIPULATION": "INSERT",
+      "EVENT_OBJECT_TABLE": "vaccine_stock",
+      "ACTION_TIMING": "AFTER",
+      "ACTION_STATEMENT": "BEGIN INSERT INTO stock_event(stock_id,institution_id,event_type,before_quantity,after_quantity,before_locked,after_locked,physical_delta,actor_id,actor_role,reason) VALUES(NEW.stock_id,NEW.institution_id,COALESCE(@wf_event,'EXTERNAL'),0,NEW.quantity,0,NEW.locked_quantity,NEW.quantity+NEW.locked_quantity,@wf_actor,@wf_role,@wf_reason); END"
+    },
+    {
+      "TRIGGER_NAME": "workflow_stock_update",
+      "EVENT_MANIPULATION": "UPDATE",
+      "EVENT_OBJECT_TABLE": "vaccine_stock",
+      "ACTION_TIMING": "AFTER",
+      "ACTION_STATEMENT": "BEGIN IF NEW.quantity<>OLD.quantity OR NEW.locked_quantity<>OLD.locked_quantity THEN INSERT INTO stock_event(stock_id,institution_id,event_type,before_quantity,after_quantity,before_locked,after_locked,physical_delta,actor_id,actor_role,reason) VALUES(NEW.stock_id,NEW.institution_id,COALESCE(@wf_event,'EXTERNAL'),OLD.quantity,NEW.quantity,OLD.locked_quantity,NEW.locked_quantity,NEW.quantity+NEW.locked_quantity-OLD.quantity-OLD.locked_quantity,@wf_actor,@wf_role,@wf_reason); END IF; END"
+    }
+  ],
+  "versions": [
+    {
+      "version": "6",
+      "applied_at": "2026-12-05 14:53:51"
+    }
+  ],
+  "status": [
+    {
+      "Variable_name": "Max_used_connections",
+      "Value": "21"
+    },
+    {
+      "Variable_name": "Questions",
+      "Value": "58285"
+    },
+    {
+      "Variable_name": "Slow_queries",
+      "Value": "0"
+    },
+    {
+      "Variable_name": "Threads_connected",
+      "Value": "11"
+    },
+    {
+      "Variable_name": "Uptime",
+      "Value": "291058"
+    }
+  ],
+  "objects": [
+    {
+      "TABLE_TYPE": "BASE TABLE",
+      "count": "38"
+    }
+  ],
+  "routines": [],
+  "events": [],
+  "counts": [
+    {
+      "table_name": "adverse_event",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "appointment",
+      "exact_rows": "268"
+    },
+    {
+      "table_name": "batch",
+      "exact_rows": "46"
+    },
+    {
+      "table_name": "immunization_program",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "institution",
+      "exact_rows": "8"
+    },
+    {
+      "table_name": "institution_admin",
+      "exact_rows": "8"
+    },
+    {
+      "table_name": "manufacturer",
+      "exact_rows": "6"
+    },
+    {
+      "table_name": "notice_read",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "nurse",
+      "exact_rows": "22"
+    },
+    {
+      "table_name": "observation_record",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "program_dose",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "recall_action",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "recall_order",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "recipient",
+      "exact_rows": "184"
+    },
+    {
+      "table_name": "recipient_course",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "recipient_link",
+      "exact_rows": "184"
+    },
+    {
+      "table_name": "shift",
+      "exact_rows": "185"
+    },
+    {
+      "table_name": "stock_event",
+      "exact_rows": "402"
+    },
+    {
+      "table_name": "stock_transfer",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "super_admin",
+      "exact_rows": "2"
+    },
+    {
+      "table_name": "supply",
+      "exact_rows": "242"
+    },
+    {
+      "table_name": "supply_event",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "supply_return",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "supply_return_unit",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "transfer_unit",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "unit_event",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "user",
+      "exact_rows": "184"
+    },
+    {
+      "table_name": "vaccination_record",
+      "exact_rows": "120"
+    },
+    {
+      "table_name": "vaccination_revision",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "vaccine",
+      "exact_rows": "14"
+    },
+    {
+      "table_name": "vaccine_manufacturer",
+      "exact_rows": "25"
+    },
+    {
+      "table_name": "vaccine_revision",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "vaccine_stock",
+      "exact_rows": "298"
+    },
+    {
+      "table_name": "vaccine_unit",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "workflow_mutex",
+      "exact_rows": "1"
+    },
+    {
+      "table_name": "workflow_notice",
+      "exact_rows": "104"
+    },
+    {
+      "table_name": "workflow_request",
+      "exact_rows": "0"
+    },
+    {
+      "table_name": "workflow_version",
+      "exact_rows": "1"
+    }
+  ],
+  "appointmentStatus": [
+    {
+      "status": "2",
+      "count": "120"
+    },
+    {
+      "status": "4",
+      "count": "104"
+    },
+    {
+      "status": "3",
+      "count": "44"
+    }
+  ],
+  "stockStatus": [
+    {
+      "status": "1",
+      "count": "80",
+      "available_quantity": "6604",
+      "locked_quantity": "0"
+    },
+    {
+      "status": "2",
+      "count": "122",
+      "available_quantity": "3140",
+      "locked_quantity": "0"
+    },
+    {
+      "status": "3",
+      "count": "60",
+      "available_quantity": "1080",
+      "locked_quantity": "0"
+    },
+    {
+      "status": "4",
+      "count": "36",
+      "available_quantity": "0",
+      "locked_quantity": "0"
+    }
+  ],
+  "recordSources": [
+    {
+      "source": "LEGACY_UNVERIFIED",
+      "valid": "1",
+      "count": "120"
+    }
+  ],
+  "programs": [],
+  "stockEventTypes": [
+    {
+      "event_type": "OPENING",
+      "count": "298"
+    },
+    {
+      "event_type": "NO_SHOW",
+      "count": "104"
+    }
+  ]
+}
